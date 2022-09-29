@@ -33,12 +33,7 @@ import (
 	"github.com/EdgeCast/vflow/reader"
 )
 
-// nonfatalError marks a decode error that skips one set but keeps decoding.
-// It is a concrete type so the type switch in Decode can tell it apart from
-// fatal errors (an interface type would match every error).
-type nonfatalError struct {
-	error
-}
+type nonfatalError error
 
 // PacketHeader represents Netflow v9  packet header
 type PacketHeader struct {
@@ -336,13 +331,13 @@ func (d *Decoder) decodeData(tr TemplateRecord) ([]DecodedField, error) {
 		}
 
 		m, ok := ipfix.InfoModel[ipfix.ElementKey{
-			EnterpriseNo: 0,
-			ElementID:    tr.ScopeFieldSpecifiers[i].ElementID,
+			0,
+			tr.ScopeFieldSpecifiers[i].ElementID,
 		}]
 
 		if !ok {
-			return nil, nonfatalError{fmt.Errorf("Netflow element key (%d) not exist (scope)",
-				tr.ScopeFieldSpecifiers[i].ElementID)}
+			return nil, nonfatalError(fmt.Errorf("Netflow element key (%d) not exist (scope)",
+				tr.ScopeFieldSpecifiers[i].ElementID))
 		}
 
 		fields = append(fields, DecodedField{
@@ -358,13 +353,13 @@ func (d *Decoder) decodeData(tr TemplateRecord) ([]DecodedField, error) {
 		}
 
 		m, ok := ipfix.InfoModel[ipfix.ElementKey{
-			EnterpriseNo: 0,
-			ElementID:    tr.FieldSpecifiers[i].ElementID,
+			0,
+			tr.FieldSpecifiers[i].ElementID,
 		}]
 
 		if !ok {
-			return nil, nonfatalError{fmt.Errorf("Netflow element key (%d) not exist",
-				tr.FieldSpecifiers[i].ElementID)}
+			return nil, nonfatalError(fmt.Errorf("Netflow element key (%d) not exist",
+				tr.FieldSpecifiers[i].ElementID))
 		}
 
 		fields = append(fields, DecodedField{
@@ -431,18 +426,17 @@ func (d *Decoder) decodeSet(mem MemCache, msg *Message) error {
 	// This check is somewhat redundant with the switch-clause below, but the retrieve() operation should not be executed inside the loop.
 	if setHeader.FlowSetID > 255 {
 		var ok bool
-		tr, ok = mem.retrieve(setHeader.FlowSetID, d.raddr)
+		tr, ok = mem.retrieve(setHeader.FlowSetID, d.raddr, msg.Header.SrcID)
 		if !ok {
-			err = nonfatalError{fmt.Errorf("%s unknown netflow template id# %d",
+			err = nonfatalError(fmt.Errorf("%s unknown netflow template id# %d from sourceID %d",
 				d.raddr.String(),
-				setHeader.FlowSetID,
-			)}
+				setHeader.FlowSetID, msg.Header.SrcID,
+			))
 		}
 	}
 
 	// the next set should be greater than 4 bytes otherwise that's padding
-	// Fewer than 4 bytes left in this set is padding; a 4-byte record is valid.
-	for err == nil && int(setHeader.Length)-(d.reader.ReadCount()-startCount) >= 4 {
+	for err == nil && (int(setHeader.Length)-(d.reader.ReadCount()-startCount) > 4) && d.reader.Len() > 4 {
 		if setId := setHeader.FlowSetID; setId == 0 || setId == 1 {
 			// Template record or template option record
 			tr := TemplateRecord{}
@@ -452,9 +446,9 @@ func (d *Decoder) decodeSet(mem MemCache, msg *Message) error {
 				err = tr.unmarshalOpts(d.reader)
 			}
 			if err == nil {
-				mem.insert(tr.TemplateID, d.raddr, tr)
+				mem.insert(tr.TemplateID, d.raddr, tr, msg.Header.SrcID)
 			}
-		} else if setId >= 4 && setId <= 255 {
+		} else if setId <= 255 {
 			// Reserved set, do not read any records
 			break
 		} else {
