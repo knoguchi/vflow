@@ -76,6 +76,7 @@ var mockDecodedMsg = Message{
 			{ID: 0x88, Value: 0x1},
 			{ID: 0xf3, Value: 0x0},
 			{ID: 0xf5, Value: 0x0},
+			{ID: 0x53, Value: "escape \" this"},
 		},
 	},
 }
