@@ -13,7 +13,7 @@ func TestDecodeFinalFourByteRecord(t *testing.T) {
 		ipfixSet(256, []byte{192, 0, 2, 9}),
 	)
 
-	m, err := NewDecoder(net.ParseIP("127.0.0.1"), msg).Decode(GetCache(""))
+	m, err := NewDecoder(net.ParseIP("127.0.0.1"), msg, false).Decode(GetCache(""))
 	if err != nil {
 		t.Fatal("unexpected error", err)
 	}

@@ -86,7 +86,7 @@ func TestDecodeTruncatedPacketPrefixesNeverPanic(t *testing.T) {
 
 	for n := 0; n < len(pkt); n++ {
 		mem := GetCache("")
-		_, err := NewDecoder(net.ParseIP("10.0.0.1"), pkt[:n]).Decode(mem)
+		_, err := NewDecoder(net.ParseIP("10.0.0.1"), pkt[:n], false).Decode(mem)
 		if n < 20 && err == nil {
 			t.Errorf("prefix %d bytes: expected header error", n)
 		}
