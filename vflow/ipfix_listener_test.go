@@ -1,0 +1,108 @@
+package main
+
+import (
+	"net"
+	"os"
+	"strings"
+	"sync"
+	"testing"
+)
+
+var (
+	ipfixOnce     sync.Once
+	ipfixListener *IPFIX
+)
+
+func startIPFIX(t *testing.T) *IPFIX {
+	t.Helper()
+	ipfixOnce.Do(func() {
+		ipfixListener = NewIPFIX()
+		go ipfixListener.run()
+	})
+	waitFor(t, "ipfix listener", func() bool {
+		return ipfixListener.status().Workers > 0
+	})
+	return ipfixListener
+}
+
+func TestNewIPFIXCopiesOptions(t *testing.T) {
+	i := NewIPFIX()
+	if i.port != opts.IPFIXPort || i.addr != opts.IPFIXAddr || i.workers != opts.IPFIXWorkers {
+		t.Errorf("NewIPFIX = port %d addr %q workers %d", i.port, i.addr, i.workers)
+	}
+}
+
+func TestIPFIXListenerDecodesMessage(t *testing.T) {
+	i := startIPFIX(t)
+	before := i.status()
+
+	sendUDP(t, opts.IPFIXPort, ipfixTemplateAndData(net.IPv4(10, 1, 1, 1), net.IPv4(172, 16, 0, 9)))
+
+	msg := string(waitMsg(t, ipfixMQCh))
+	for _, want := range []string{"10.1.1.1", "172.16.0.9"} {
+		if !strings.Contains(msg, want) {
+			t.Errorf("published message missing %q: %s", want, msg)
+		}
+	}
+
+	waitFor(t, "ipfix decoded count", func() bool {
+		st := i.status()
+		return st.UDPCount > before.UDPCount && st.DecodedCount > before.DecodedCount
+	})
+}
+
+func TestIPFIXListenerTemplateOnlyPublishesNothing(t *testing.T) {
+	i := startIPFIX(t)
+	before := i.status()
+
+	// template set without a data set: decoded but nothing to publish
+	tplOnly := ipfixTemplateAndData(net.IPv4(0, 0, 0, 0), net.IPv4(0, 0, 0, 0))
+	tplOnly = tplOnly[:16+16] // header + template set only
+	tplOnly[2], tplOnly[3] = 0, byte(len(tplOnly))
+	sendUDP(t, opts.IPFIXPort, tplOnly)
+
+	waitFor(t, "template-only datagram counted", func() bool {
+		return i.status().UDPCount > before.UDPCount
+	})
+	expectNoMsg(t, ipfixMQCh)
+}
+
+func TestIPFIXListenerDropsUndecodable(t *testing.T) {
+	i := startIPFIX(t)
+	before := i.status()
+
+	sendUDP(t, opts.IPFIXPort, []byte("not ipfix at all"))
+
+	waitFor(t, "udp count for junk ipfix datagram", func() bool {
+		return i.status().UDPCount > before.UDPCount
+	})
+	expectNoMsg(t, ipfixMQCh)
+}
+
+func TestIPFIXRunDisabledReturns(t *testing.T) {
+	opts.IPFIXEnabled = false
+	defer func() { opts.IPFIXEnabled = true }()
+
+	NewIPFIX().run()
+	NewIPFIX().shutdown()
+}
+
+// Runs last: shutdown closes the shared IPFIX channel and dumps the template
+// cache to the file set in testOptions.
+func TestIPFIXShutdownStopsListener(t *testing.T) {
+	i := startIPFIX(t)
+	i.shutdown()
+
+	if !i.stop.Load() {
+		t.Error("shutdown did not set the stop flag")
+	}
+	select {
+	case <-i.done:
+	default:
+		t.Error("read loop still running after shutdown returned")
+	}
+	waitClosed(t, ipfixUDPCh)
+	if _, err := os.Stat(opts.IPFIXTplCacheFile); err != nil {
+		t.Errorf("template cache not dumped: %v", err)
+	}
+}

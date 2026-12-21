@@ -28,6 +28,21 @@ import (
 	"github.com/EdgeCast/vflow/mirror"
 )
 
+
+// rawSender sends one prebuilt IP packet on a raw socket
+type rawSender interface {
+	Send(b []byte) error
+}
+
+// newRawSender opens the raw socket used for mirroring. Tests replace it.
+var newRawSender = func(dst net.IP) (rawSender, error) {
+	c, err := mirror.NewRawConn(dst)
+	if err != nil {
+		return nil, err
+	}
+	return &c, nil
+}
+
 func mirrorSFlowDispatcher(ch chan SFUDPMsg) {
 	var (
 		ch4 = make(chan SFUDPMsg, 1000)
@@ -74,7 +89,7 @@ func mirrorSFlow(dst net.IP, port int, ch chan SFUDPMsg) error {
 		ip     mirror.IP
 	)
 
-	conn, err := mirror.NewRawConn(dst)
+	conn, err := newRawSender(dst)
 	if err != nil {
 		return err
 	}

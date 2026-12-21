@@ -133,15 +133,19 @@ func statsExpose(protos []proto) {
 	}
 }
 
-func statsRest(protos []proto) {
+// newStatsMux routes the REST stats endpoints
+func newStatsMux(protos []proto) *http.ServeMux {
 	mux := http.NewServeMux()
 	mux.HandleFunc("/sys", statsSysHandler)
 	mux.HandleFunc("/flow", statsFlowHandler(protos))
+	return mux
+}
 
+func statsRest(protos []proto) {
 	logger.Println("starting stats http server ...")
 
 	addr := net.JoinHostPort(opts.StatsHTTPAddr, opts.StatsHTTPPort)
-	err := http.ListenAndServe(addr, mux)
+	err := http.ListenAndServe(addr, newStatsMux(protos))
 	if err != nil {
 		logger.Fatal(err)
 	}

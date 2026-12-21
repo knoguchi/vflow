@@ -75,7 +75,7 @@ func mirrorIPFIX(dst net.IP, port int, ch chan IPFIXUDPMsg) error {
 		ip     mirror.IP
 	)
 
-	conn, err := mirror.NewRawConn(dst)
+	conn, err := newRawSender(dst)
 	if err != nil {
 		return err
 	}

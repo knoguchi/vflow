@@ -56,13 +56,13 @@ func init() {
 	flag.StringVar(&opts.InfluxDBName, "influxdb-db-name", opts.InfluxDBName, "influxdb database name")
 	flag.StringVar(&opts.TSDBAPI, "tsdb-api-addr", opts.TSDBAPI, "tsdb api address")
 	flag.StringVar(&opts.Hostname, "hostname", opts.Hostname, "overwrite hostname")
-
-	flag.Parse()
 }
 
 func main() {
 	var m = make(map[string]store.Monitor)
 	var err error
+
+	flag.Parse()
 
 	m["influxdb"] = store.InfluxDB{
 		API:   opts.InfluxDBAPI,
