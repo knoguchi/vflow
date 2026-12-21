@@ -10,8 +10,9 @@ import (
 	"github.com/IBM/sarama"
 )
 
-// Source reads messages from a consumer group. Messages are delivered on
-// Messages; MarkOffset commits a message once the caller has processed it.
+// Source delivers messages from a Kafka consumer group. Read them from
+// Messages, and call MarkOffset after each message is processed so the group
+// commits its offset.
 type Source struct {
 	group  sarama.ConsumerGroup
 	msgs   chan *sarama.ConsumerMessage
@@ -22,8 +23,8 @@ type Source struct {
 	sessions map[*sarama.ConsumerMessage]sarama.ConsumerGroupSession
 }
 
-// Open joins the consumer group and starts consuming topics. Messages are
-// delivered on Messages until Close is called.
+// Open joins the consumer group groupID on brokers and starts consuming topics.
+// Call Close to leave the group.
 func Open(brokers []string, groupID string, topics []string) (*Source, error) {
 	cfg := sarama.NewConfig()
 	cfg.Consumer.Return.Errors = true
@@ -68,10 +69,12 @@ func (s *Source) run(ctx context.Context, topics []string) {
 	}
 }
 
-// Messages returns the channel of messages. It is closed after Close.
+// Messages returns the channel that delivers consumed messages. Close closes
+// it.
 func (s *Source) Messages() <-chan *sarama.ConsumerMessage { return s.msgs }
 
-// MarkOffset commits msg. The metadata argument is not used.
+// MarkOffset marks msg as processed so the group can commit its offset. The
+// metadata argument is not used.
 func (s *Source) MarkOffset(msg *sarama.ConsumerMessage, metadata string) {
 	s.mu.Lock()
 	sess, ok := s.sessions[msg]
@@ -83,7 +86,7 @@ func (s *Source) MarkOffset(msg *sarama.ConsumerMessage, metadata string) {
 	}
 }
 
-// Close leaves the group and stops delivering messages.
+// Close leaves the consumer group and closes the Messages channel.
 func (s *Source) Close() error {
 	s.cancel()
 	<-s.done

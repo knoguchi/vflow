@@ -41,7 +41,7 @@ const (
 	UDPProto = 17
 )
 
-// Conn represents socket connection properties
+// Conn is a raw socket that sends packets to one remote address.
 type Conn struct {
 	family int
 	sotype int
@@ -50,14 +50,15 @@ type Conn struct {
 	raddr  syscall.Sockaddr
 }
 
-// IP is network layer corresponding to IPv4/IPv6
+// IP is the network-layer header of a mirrored packet, implemented by IPv4 and
+// IPv6.
 type IP interface {
 	Marshal() []byte
 	SetLen([]byte, int)
 	SetAddrs([]byte, net.IP, net.IP)
 }
 
-// NewRawConn constructs new raw socket
+// NewRawConn opens a raw socket for sending to raddr, IPv4 or IPv6.
 func NewRawConn(raddr net.IP) (Conn, error) {
 	var err error
 	conn := Conn{
@@ -90,12 +91,12 @@ func NewRawConn(raddr net.IP) (Conn, error) {
 	return conn, err
 }
 
-// Send tries to put the bytes to wire
+// Send writes the packet b to the socket.
 func (c *Conn) Send(b []byte) error {
 	return syscall.Sendto(c.fd, b, 0, c.raddr)
 }
 
-// Close releases file descriptor
+// Close closes the socket. The argument b is not used.
 func (c *Conn) Close(b []byte) error {
 	return syscall.Close(c.fd)
 }

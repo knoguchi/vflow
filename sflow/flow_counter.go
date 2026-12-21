@@ -43,7 +43,7 @@ const (
 	SFProcessorCounters = 1001
 )
 
-// GenericInterfaceCounters represents Generic Interface Counters RFC2233
+// GenericInterfaceCounters are the generic interface counters (RFC 2233).
 type GenericInterfaceCounters struct {
 	Index               uint32
 	Type                uint32
@@ -66,7 +66,7 @@ type GenericInterfaceCounters struct {
 	PromiscuousMode     uint32
 }
 
-// EthernetInterfaceCounters represents Ethernet Interface Counters RFC2358
+// EthernetInterfaceCounters are the Ethernet interface counters (RFC 2358).
 type EthernetInterfaceCounters struct {
 	AlignmentErrors           uint32
 	FCSErrors                 uint32
@@ -83,7 +83,7 @@ type EthernetInterfaceCounters struct {
 	SymbolErrors              uint32
 }
 
-// TokenRingCounters represents Token Ring Counters - see RFC 1748
+// TokenRingCounters are the Token Ring interface counters (RFC 1748).
 type TokenRingCounters struct {
 	LineErrors         uint32
 	BurstErrors        uint32
@@ -105,7 +105,7 @@ type TokenRingCounters struct {
 	FreqErrors         uint32
 }
 
-// VGCounters represents 100 BaseVG interface counters - see RFC 2020
+// VGCounters are the 100BaseVG interface counters (RFC 2020).
 type VGCounters struct {
 	InHighPriorityFrames    uint32
 	InHighPriorityOctets    uint64
@@ -123,7 +123,7 @@ type VGCounters struct {
 	HCOutHighPriorityOctets uint64
 }
 
-// VlanCounters represents VLAN Counters
+// VlanCounters are the VLAN counters.
 type VlanCounters struct {
 	ID               uint32
 	Octets           uint64
@@ -133,7 +133,7 @@ type VlanCounters struct {
 	Discards         uint32
 }
 
-// ProcessorCounters represents Processor Information
+// ProcessorCounters are the processor counters.
 type ProcessorCounters struct {
 	CPU5s       uint32
 	CPU1m       uint32
@@ -142,7 +142,7 @@ type ProcessorCounters struct {
 	FreeMemory  uint64
 }
 
-// CounterSample represents the periodic sampling or polling of counters associated with a Data Source
+// CounterSample is a periodic counter sample for a data source.
 type CounterSample struct {
 	SequenceNo   uint32
 	SourceIDType uint32

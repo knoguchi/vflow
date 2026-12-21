@@ -1,2 +1,3 @@
-// Package store ingest monitoring time series data points to different back-ends
+// Package store writes monitoring statistics as time series data points to
+// InfluxDB and TSDB.
 package store

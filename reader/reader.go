@@ -28,7 +28,8 @@ import (
 	"errors"
 )
 
-// Reader represents the data bytes for reading
+// Reader reads big-endian values from a byte slice and counts the bytes it has
+// read.
 type Reader struct {
 	data  []byte
 	count int
@@ -36,14 +37,14 @@ type Reader struct {
 
 var errReader = errors.New("can not read the data")
 
-// NewReader constructs a reader
+// NewReader returns a Reader over b.
 func NewReader(b []byte) *Reader {
 	return &Reader{
 		data: b,
 	}
 }
 
-// Uint8 reads a byte
+// Uint8 reads one byte.
 func (r *Reader) Uint8() (uint8, error) {
 	if len(r.data) < 1 {
 		return 0, errReader
@@ -91,7 +92,7 @@ func (r *Reader) Uint64() (uint64, error) {
 	return d, nil
 }
 
-// Read reads n bytes and returns it
+// Read reads the next n bytes and advances the reader.
 func (r *Reader) Read(n int) ([]byte, error) {
 	if len(r.data) < n {
 		return []byte{}, errReader
@@ -120,7 +121,7 @@ func (r *Reader) Peek(n int) ([]byte, error) {
 	return r.data[:n], nil
 }
 
-// Len returns the current length of the reader's data
+// Len returns the number of unread bytes.
 func (r *Reader) Len() int {
 	return len(r.data)
 }
@@ -130,7 +131,7 @@ func (r *Reader) advance(num int) {
 	r.count += num
 }
 
-// ReadCount returns the number of bytes that have been read from this Reader in total
+// ReadCount returns the total number of bytes read so far.
 func (r *Reader) ReadCount() int {
 	return r.count
 }

@@ -36,14 +36,14 @@ import (
 	yaml "gopkg.in/yaml.v2"
 )
 
-// KafkaSarama represents kafka producer
+// KafkaSarama publishes messages to Kafka with the sarama client.
 type KafkaSarama struct {
 	producer sarama.AsyncProducer
 	config   KafkaSaramaConfig
 	logger   *log.Logger
 }
 
-// KafkaSaramaConfig represents kafka configuration
+// KafkaSaramaConfig holds the Kafka settings used by the sarama client.
 type KafkaSaramaConfig struct {
 	Brokers        []string `yaml:"brokers" env:"BROKERS"`
 	Compression    string   `yaml:"compression" env:"COMPRESSION"`

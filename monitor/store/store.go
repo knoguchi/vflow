@@ -32,14 +32,13 @@ import (
 	"time"
 )
 
-// Monitor is an interface to store system
-// and netflow statistics
+// Monitor stores system and netflow statistics.
 type Monitor interface {
 	System(string) error
 	Netflow(string) error
 }
 
-// IPFIX represents IPFIX metrics
+// IPFIX holds IPFIX collector metrics.
 type IPFIX struct {
 	UDPQueue       int64
 	UDPMirrorQueue int64
@@ -50,7 +49,7 @@ type IPFIX struct {
 	Workers        int64
 }
 
-// SFlow represents SFlow metrics
+// SFlow holds sFlow collector metrics.
 type SFlow struct {
 	UDPQueue     int64
 	MessageQueue int64
@@ -60,7 +59,7 @@ type SFlow struct {
 	Workers      int64
 }
 
-// NetflowV5 represents Netflow v5 metrics
+// NetflowV5 holds NetFlow v5 collector metrics.
 type NetflowV5 struct {
 	UDPQueue     int64
 	MessageQueue int64
@@ -70,7 +69,7 @@ type NetflowV5 struct {
 	Workers      int64
 }
 
-// NetflowV9 represents Netflow v9 metrics
+// NetflowV9 holds NetFlow v9 collector metrics.
 type NetflowV9 struct {
 	UDPQueue     int64
 	MessageQueue int64
@@ -80,7 +79,7 @@ type NetflowV9 struct {
 	Workers      int64
 }
 
-// Flow represents flow (IPFIX+sFlow) metrics
+// Flow holds the metrics for IPFIX and sFlow combined.
 type Flow struct {
 	StartTime int64
 	Timestamp int64
@@ -90,7 +89,7 @@ type Flow struct {
 	NetflowV9 NetflowV9
 }
 
-// Sys represents system/go-runtime statistics
+// Sys holds system and Go runtime statistics.
 type Sys struct {
 	MemHeapAlloc    int64
 	MemAlloc        int64
@@ -104,19 +103,19 @@ type Sys struct {
 	MemHeapReleased int64
 }
 
-// Client represents HTTP client
+// Client fetches collector statistics over HTTP.
 type Client struct {
 	client *http.Client
 }
 
-// NewHTTP constructs HTTP client
+// NewHTTP returns a Client for HTTP requests.
 func NewHTTP() *Client {
 	return &Client{
 		client: new(http.Client),
 	}
 }
 
-// Get tries to get metrics through HTTP w/ get method
+// Get fetches url and decodes the JSON response into s.
 func (c *Client) Get(url string, s any) error {
 
 	resp, err := c.client.Get(url)

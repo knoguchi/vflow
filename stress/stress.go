@@ -19,6 +19,7 @@
 //: limitations under the License.
 //: ----------------------------------------------------------------------------
 
+// Command stress generates IPFIX and sFlow test traffic against a collector.
 package main
 
 import (

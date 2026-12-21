@@ -27,8 +27,7 @@ import (
 	"net"
 )
 
-// IPv4 represents the minimum IPV4 fields
-// which they need to setup.
+// IPv4 holds the IPv4 header fields that the mirror sets.
 type IPv4 struct {
 	Version  uint8
 	IHL      uint8
@@ -38,7 +37,8 @@ type IPv4 struct {
 	Protocol uint8
 }
 
-// NewIPv4HeaderTpl constructs IPv4 header template
+// NewIPv4HeaderTpl returns an IPv4 header template for the upper-layer protocol
+// proto.
 func NewIPv4HeaderTpl(proto int) IPv4 {
 	return IPv4{
 		Version:  4,
@@ -49,7 +49,7 @@ func NewIPv4HeaderTpl(proto int) IPv4 {
 	}
 }
 
-// Marshal encodes the IPv4 packet
+// Marshal encodes the header.
 func (ip IPv4) Marshal() []byte {
 	b := make([]byte, IPv4HLen)
 	b[0] = byte((ip.Version << 4) | ip.IHL)
@@ -63,12 +63,12 @@ func (ip IPv4) Marshal() []byte {
 	return b
 }
 
-// SetLen sets the IPv4 header length
+// SetLen writes the total length n into the header in b.
 func (ip IPv4) SetLen(b []byte, n int) {
 	binary.BigEndian.PutUint16(b[2:], IPv4HLen+uint16(n))
 }
 
-// SetAddrs sets the source and destination address
+// SetAddrs writes the source and destination addresses into the header in b.
 func (ip IPv4) SetAddrs(b []byte, src, dst net.IP) {
 	copy(b[12:16], src[12:16])
 	copy(b[16:20], dst[12:16])

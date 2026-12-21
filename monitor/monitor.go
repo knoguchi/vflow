@@ -19,6 +19,8 @@
 //: limitations under the License.
 //: ----------------------------------------------------------------------------
 
+// Command monitor collects vflow statistics over HTTP and stores them in a time
+// series backend.
 package main
 
 import (

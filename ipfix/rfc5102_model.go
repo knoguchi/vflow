@@ -29,24 +29,25 @@ import (
 	"gopkg.in/yaml.v2"
 )
 
-// FieldType is IPFIX Abstract Data Types RFC5102#section-3.1
+// FieldType is an IPFIX abstract data type (RFC 5102 section 3.1).
 type FieldType int
 
-// ElementKey represents field specifier format ids
+// ElementKey identifies an information element by enterprise number and element
+// ID.
 type ElementKey struct {
 	EnterpriseNo uint32
 	ElementID    uint16
 }
 
-// InfoElementEntry represents standard name and
-// type for a field - RFC5102
+// InfoElementEntry describes an information element: its field ID, name, and
+// type.
 type InfoElementEntry struct {
 	FieldID uint16
 	Name    string
 	Type    FieldType
 }
 
-// IANAInfoModel represents IPFIX field's name, identification and type
+// IANAInfoModel maps an ElementKey to its information element.
 type IANAInfoModel map[ElementKey]InfoElementEntry
 
 const (
@@ -132,7 +133,7 @@ const (
 	Unsigned256
 )
 
-// FieldTypes represents data types
+// FieldTypes maps IPFIX type names, as used in the IANA registry, to FieldType.
 var FieldTypes = map[string]FieldType{
 	"unsigned8":            Uint8,
 	"unsigned16":           Uint16,
@@ -161,7 +162,8 @@ var FieldTypes = map[string]FieldType{
 	"subTemplateList": OctetArray,
 }
 
-// InfoModel maps element to name and type based on the field id and enterprise id
+// InfoModel is the built-in table of IANA information elements, keyed by
+// ElementKey.
 var InfoModel = IANAInfoModel{
 	ElementKey{0, 1}:   InfoElementEntry{FieldID: 1, Name: "octetDeltaCount", Type: FieldTypes["unsigned64"]},
 	ElementKey{0, 2}:   InfoElementEntry{FieldID: 2, Name: "packetDeltaCount", Type: FieldTypes["unsigned64"]},
@@ -644,7 +646,8 @@ var InfoModel = IANAInfoModel{
 	ElementKey{0, 491}: InfoElementEntry{FieldID: 491, Name: "bgpDestinationLargeCommunityList", Type: FieldTypes["basicList"]},
 }
 
-// LoadExtElements loads ipfix elements information through ipfix.elemets file
+// LoadExtElements loads the elements listed in the ipfix.elements file under
+// cfgPath into the model.
 func LoadExtElements(cfgPath string) error {
 	var (
 		file          = path.Join(cfgPath, "ipfix.elements")

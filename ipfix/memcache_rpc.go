@@ -37,18 +37,20 @@ import (
 // defaultRPCPort is the TCP port the IPFIX template RPC listens on
 const defaultRPCPort = 8085
 
-// IRPC represents IPFIX RPC
+// IRPC answers template lookups from a MemCache. Its Get method is served over
+// net/rpc.
 type IRPC struct {
 	reqCount uint64
 	mCache   MemCache
 }
 
-// RPCClient represents RPC client
+// RPCClient is a connection to a remote template RPC server.
 type RPCClient struct {
 	conn *rpc.Client
 }
 
-// RPCConfig represents RPC config
+// RPCConfig configures template RPC: whether it is enabled, the TCP port it
+// uses, and the logger for its messages.
 type RPCConfig struct {
 	Enabled bool
 	Port    int
@@ -56,7 +58,8 @@ type RPCConfig struct {
 	Logger  *log.Logger
 }
 
-// RPCRequest represents RPC request
+// RPCRequest identifies one template by its template ID, the exporter IP, and
+// the observation domain ID.
 type RPCRequest struct {
 	ID    uint16
 	IP    net.IP
@@ -67,7 +70,8 @@ type vFlowServer struct {
 	timestamp int64
 }
 
-// Discovery represents vflow discovery
+// Discovery finds peer collectors on the local network by multicast, so
+// template lookups can reach them.
 type Discovery struct {
 	conn         any
 	group        net.IP
@@ -81,7 +85,7 @@ var (
 	errMCInterfaceNotAvail = errors.New("multicast interface not available")
 )
 
-// NewRPC constructs RPC
+// NewRPC returns an IRPC that serves lookups from mCache.
 func NewRPC(mCache MemCache) *IRPC {
 	return &IRPC{
 		reqCount: 0,
@@ -89,7 +93,8 @@ func NewRPC(mCache MemCache) *IRPC {
 	}
 }
 
-// Get retrieves a request from mCache
+// Get copies the template named by req from the cache into resp. It is the
+// net/rpc method.
 func (r *IRPC) Get(req RPCRequest, resp *TemplateRecord) error {
 	var ok bool
 
@@ -101,7 +106,8 @@ func (r *IRPC) Get(req RPCRequest, resp *TemplateRecord) error {
 	return nil
 }
 
-// RPCServer runs the RPC server
+// RPCServer listens for template lookups on config.Port and serves them from
+// mCache until the listener fails.
 func RPCServer(mCache MemCache, config *RPCConfig) error {
 	// Use a dedicated server: rpc.Register on the default server is first-wins,
 	// so a second call would keep serving the first cache.
@@ -132,7 +138,8 @@ func rpcAddr(host string, config *RPCConfig) string {
 	return net.JoinHostPort(host, strconv.Itoa(rpcPort(config)))
 }
 
-// NewRPCClient initializes a new client connection
+// NewRPCClient connects to the template RPC server at r, a host name or IP
+// address, on the default port 8085.
 func NewRPCClient(r string) (*RPCClient, error) {
 	return dialRPC(net.JoinHostPort(r, strconv.Itoa(defaultRPCPort)))
 }
@@ -147,7 +154,7 @@ func dialRPC(raddr string) (*RPCClient, error) {
 	return &RPCClient{conn: rpc.NewClient(conn)}, nil
 }
 
-// Get tries to get a request from remote server
+// Get asks the remote server for the template named by req.
 func (c *RPCClient) Get(req RPCRequest) (*TemplateRecord, error) {
 	var tr *TemplateRecord
 
@@ -156,7 +163,8 @@ func (c *RPCClient) Get(req RPCRequest) (*TemplateRecord, error) {
 	return tr, err
 }
 
-// RPC handles RPC with discovery
+// RPC finds peer collectors and answers their template lookups from m. It does
+// nothing unless config.Enabled is set.
 func RPC(m MemCache, config *RPCConfig) {
 	if !config.Enabled {
 		return

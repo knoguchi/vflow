@@ -33,14 +33,14 @@ import (
 	"net"
 )
 
-// RawSocket represents RawSocket producer
+// RawSocket writes messages to a raw socket.
 type RawSocket struct {
 	connection net.Conn
 	config     RawSocketConfig
 	logger     *log.Logger
 }
 
-// RawSocketConfig is the struct that holds all configuation for RawSocketConfig connections
+// RawSocketConfig holds the settings for the raw socket producer.
 type RawSocketConfig struct {
 	URL      string `yaml:"url"`
 	Protocol string `yaml:"protocol"`

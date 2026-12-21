@@ -44,13 +44,14 @@ const (
 	DataCounterSampleExpanded = 4
 )
 
-// SFDecoder represents sFlow decoder
+// SFDecoder decodes sFlow v5 datagrams from a stream.
 type SFDecoder struct {
 	reader io.ReadSeeker
 	filter []uint32 // Filter data format(s)
 }
 
-// SFDatagram represents sFlow datagram
+// SFDatagram is a decoded sFlow v5 datagram: its agent address, samples, and
+// counters.
 type SFDatagram struct {
 	Version    uint32 // Datagram version
 	IPVersion  uint32 // Data gram sFlow version
@@ -65,7 +66,7 @@ type SFDatagram struct {
 	ColTime   int64  // Collected time
 }
 
-// SFSampledHeader represents sFlow sample header
+// SFSampledHeader is the raw sampled-header record of a flow sample.
 type SFSampledHeader struct {
 	HeaderProtocol uint32 // (enum SFHeaderProtocol)
 	FrameLength    uint32 // Original length of packet before sampling
@@ -74,13 +75,14 @@ type SFSampledHeader struct {
 	HeaderBytes    []byte // Header bytes
 }
 
-// Sample represents sFlow sample flow
+// Sample is one flow sample in a datagram.
 type Sample any
 
-// Counter represents sFlow counters
+// Counter is one counter sample in a datagram.
 type Counter any
 
-// Record represents sFlow sample record record
+// Record is one record inside a sample, such as a raw packet header or extended
+// switch data.
 type Record any
 
 var (
@@ -90,7 +92,8 @@ var (
 	errSampleLengthInvalid    = errors.New("the sflow sample length is invalid")
 )
 
-// NewSFDecoder constructs new sflow decoder
+// NewSFDecoder returns a decoder that reads datagrams from r. Records whose
+// type is listed in f are skipped; an empty f decodes every type.
 func NewSFDecoder(r io.ReadSeeker, f []uint32) SFDecoder {
 	return SFDecoder{
 		reader: r,
@@ -98,7 +101,7 @@ func NewSFDecoder(r io.ReadSeeker, f []uint32) SFDecoder {
 	}
 }
 
-// SFDecode decodes sFlow data
+// SFDecode reads the next datagram from the stream.
 func (d *SFDecoder) SFDecode() (*SFDatagram, error) {
 	datagram, err := d.sfHeaderDecode()
 	if err != nil {

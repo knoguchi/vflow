@@ -27,7 +27,7 @@ import (
 	"net"
 )
 
-// IPv6 represents IP version 6 header
+// IPv6 holds the IPv6 header fields that the mirror sets.
 type IPv6 struct {
 	Version       uint8
 	TrafficClass  uint8
@@ -37,7 +37,8 @@ type IPv6 struct {
 	HopLimit      uint8
 }
 
-// NewIPv6HeaderTpl returns a new IPv6 as template
+// NewIPv6HeaderTpl returns an IPv6 header template for the upper-layer protocol
+// proto.
 func NewIPv6HeaderTpl(proto int) IPv6 {
 	return IPv6{
 		Version:      6,
@@ -48,7 +49,7 @@ func NewIPv6HeaderTpl(proto int) IPv6 {
 	}
 }
 
-// Marshal returns encoded IPv6
+// Marshal encodes the 40-byte IPv6 header.
 func (ip IPv6) Marshal() []byte {
 	b := make([]byte, IPv6HLen)
 	b[0] = byte((ip.Version << 4) | (ip.TrafficClass >> 4))
@@ -65,7 +66,8 @@ func (ip IPv6) SetLen(b []byte, n int) {
 	binary.BigEndian.PutUint16(b[4:], uint16(n))
 }
 
-// SetAddrs sets IPv6 src and dst addresses
+// SetAddrs writes the source and destination addresses into the IPv6 header in
+// b.
 func (ip IPv6) SetAddrs(b []byte, src, dst net.IP) {
 	copy(b[8:], src)
 	copy(b[24:], dst)

@@ -28,7 +28,7 @@ import (
 	"sync"
 )
 
-// Producer represents messaging queue
+// Producer forwards decoded messages from Chan to one message queue.
 type Producer struct {
 	MQ           MQueue
 	MQConfigFile string
@@ -43,13 +43,16 @@ type Producer struct {
 // errUnknownMQ is returned by Run when the mqueue name was not recognized.
 var errUnknownMQ = errors.New("unknown message queue name")
 
-// MQueue represents messaging queue methods
+// MQueue is a message queue backend. Its methods are unexported, so only this
+// package implements it.
 type MQueue interface {
 	setup(string, *log.Logger) error
 	inputMsg(string, chan []byte, *uint64)
 }
 
-// NewProducer constructs new Messaging Queue
+// NewProducer returns a Producer for the queue named mqName: kafka,
+// kafka.sarama, kafka.segmentio, nsq, nats, or rawSocket. For an unknown name,
+// MQ is nil and Run returns an error.
 func NewProducer(mqName string) *Producer {
 	var mqRegistered = map[string]MQueue{
 		"kafka":           new(KafkaSarama),
@@ -65,7 +68,8 @@ func NewProducer(mqName string) *Producer {
 	}
 }
 
-// Run configs and tries to be ready to produce
+// Run sets up the queue and forwards messages from Chan until Shutdown closes
+// Chan. It returns an error if the queue name is unknown or setup fails.
 func (p *Producer) Run() error {
 	var (
 		wg  sync.WaitGroup
@@ -92,7 +96,7 @@ func (p *Producer) Run() error {
 	return nil
 }
 
-// Shutdown stops the producer
+// Shutdown closes Chan, which stops Run once the queue has drained.
 func (p *Producer) Shutdown() {
 	close(p.Chan)
 }
