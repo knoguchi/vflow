@@ -23,6 +23,7 @@ High-performance, scalable and reliable IPFIX, sFlow and Netflow collector (writ
 - [Quick Start](/docs/quick_start_nsq.md).
 - [JUNOS Integration](/docs/junos_integration.md).
 - [Monitoring](/monitor/README.md).
+- [Stats REST API (OpenAPI)](/docs/openapi.yaml).
 - [Stress / Load Generator](/stress/README.md).
 - [Kafka consumer examples](https://github.com/knoguchi/vflow/tree/master/consumers).
 

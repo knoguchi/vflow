@@ -1,0 +1,195 @@
+openapi: 3.0.3
+info:
+  title: vFlow stats REST API
+  version: 1.0.0
+  description: |
+    Read-only JSON API for vFlow runtime statistics. It is served by the
+    stats listener, which is enabled by default (`stats-enabled: true`) on
+    `stats-http-port` (default 8081). It is only served when `stats-format`
+    is not `prometheus`. With the default `stats-format: prometheus`, the
+    listener serves Prometheus metrics at `/metrics` instead.
+
+    Field names are the Go struct field names. The API has no authentication.
+    Expose the port only to trusted networks.
+  license:
+    name: Apache-2.0
+    url: https://www.apache.org/licenses/LICENSE-2.0
+servers:
+  - url: http://{host}:{port}
+    description: vFlow stats listener
+    variables:
+      host:
+        default: localhost
+      port:
+        default: "8081"
+paths:
+  /sys:
+    get:
+      summary: Process and Go runtime statistics
+      operationId: getSys
+      responses:
+        "200":
+          description: Runtime statistics.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Sys"
+  /flow:
+    get:
+      summary: Flow collector statistics
+      description: |
+        Counters for each enabled collector. A collector that is disabled in
+        the configuration returns `null` for its field.
+      operationId: getFlow
+      responses:
+        "200":
+          description: Collector statistics.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Flow"
+components:
+  schemas:
+    Sys:
+      type: object
+      required: [StartTime, MemAlloc, NumGoroutine, GoVersion]
+      properties:
+        StartTime:
+          type: integer
+          format: int64
+          description: Process start time, Unix seconds.
+        MemAlloc:
+          type: integer
+          format: uint64
+          description: Bytes of allocated heap objects.
+        MemTotalAlloc:
+          type: integer
+          format: uint64
+          description: Cumulative bytes allocated for heap objects.
+        MemHeapAlloc:
+          type: integer
+          format: uint64
+          description: Bytes of allocated heap objects (same as MemAlloc).
+        MemHeapSys:
+          type: integer
+          format: uint64
+          description: Bytes of heap memory obtained from the OS.
+        MemHeapReleased:
+          type: integer
+          format: uint64
+          description: Bytes of heap memory returned to the OS.
+        MCacheInuse:
+          type: integer
+          format: uint64
+          description: Bytes in use by mcache structures.
+        GCSys:
+          type: integer
+          format: uint64
+          description: Bytes used for garbage collection metadata.
+        GCNext:
+          type: integer
+          format: uint64
+          description: Heap size target for the next GC cycle.
+        GCLast:
+          type: string
+          description: Time of the last GC cycle.
+        NumLogicalCPU:
+          type: integer
+        NumGoroutine:
+          type: integer
+        MaxProcs:
+          type: integer
+          description: GOMAXPROCS value.
+        GoVersion:
+          type: string
+    Flow:
+      type: object
+      required: [StartTime]
+      properties:
+        StartTime:
+          type: integer
+          format: int64
+          description: Process start time, Unix seconds.
+        IPFIX:
+          allOf:
+            - $ref: "#/components/schemas/IPFIXStats"
+          nullable: true
+        SFlow:
+          allOf:
+            - $ref: "#/components/schemas/SFlowStats"
+          nullable: true
+        NetflowV5:
+          allOf:
+            - $ref: "#/components/schemas/NetflowStats"
+          nullable: true
+        NetflowV9:
+          allOf:
+            - $ref: "#/components/schemas/NetflowStats"
+          nullable: true
+    IPFIXStats:
+      type: object
+      properties:
+        UDPQueue:
+          type: integer
+          description: Packets waiting in the UDP receive queue.
+        UDPMirrorQueue:
+          type: integer
+          description: Packets waiting in the mirror queue.
+        MessageQueue:
+          type: integer
+          description: Decoded messages waiting for the producer.
+        UDPCount:
+          type: integer
+          format: uint64
+          description: UDP packets received.
+        DecodedCount:
+          type: integer
+          format: uint64
+          description: Messages decoded.
+        MQErrorCount:
+          type: integer
+          format: uint64
+          description: Errors sending to the message queue.
+        Workers:
+          type: integer
+          format: int32
+          description: Active decoding workers.
+    SFlowStats:
+      type: object
+      properties:
+        UDPQueue:
+          type: integer
+        MessageQueue:
+          type: integer
+        UDPCount:
+          type: integer
+          format: uint64
+        DecodedCount:
+          type: integer
+          format: uint64
+        MQErrorCount:
+          type: integer
+          format: uint64
+        Workers:
+          type: integer
+          format: int32
+    NetflowStats:
+      description: Shared by NetFlow v5 and v9.
+      type: object
+      properties:
+        UDPQueue:
+          type: integer
+        MessageQueue:
+          type: integer
+        UDPCount:
+          type: integer
+          format: uint64
+        DecodedCount:
+          type: integer
+          format: uint64
+        MQErrorCount:
+          type: integer
+          format: uint64
+        Workers:
+          type: integer
+          format: int32
