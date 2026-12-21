@@ -79,9 +79,17 @@ func (p *Packet) decodeEthernet() error {
 	}
 
 	if d.EtherType == EtherTypeIEEE8021Q {
+		// The tag is 4 bytes (TPID already read, TCI, inner EtherType), so the frame needs 18 bytes.
+		if len(p.data) < 18 {
+			return errShortEthernetLength
+		}
 		vlan := int(p.data[14])<<8 | int(p.data[15])
-		p.data[12], p.data[13] = p.data[16], p.data[17]
-		p.data = append(p.data[:14], p.data[18:]...)
+
+		// Build a new slice rather than rewriting the caller's buffer in place.
+		stripped := make([]byte, 0, len(p.data)-4)
+		stripped = append(stripped, p.data[:12]...)
+		stripped = append(stripped, p.data[16:]...)
+		p.data = stripped
 
 		d, err = decodeIEEE802(p.data)
 		if err != nil {

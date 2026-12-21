@@ -43,6 +43,9 @@ func (i InfluxDB) Netflow(hostname string) error {
 	}
 
 	delta := flow.Timestamp - lastFlow.Timestamp
+	if err := checkInterval(delta); err != nil {
+		return err
+	}
 
 	value := abs((flow.IPFIX.UDPCount - lastFlow.IPFIX.UDPCount) / delta)
 	query := fmt.Sprintf("udp.rate,type=ipfix,host=%s value=%d\n", hostname, value)
@@ -90,12 +93,12 @@ func (i InfluxDB) Netflow(hostname string) error {
 
 	api := fmt.Sprintf("%s/write?db=%s", i.API, i.DB)
 	client := NewHTTP()
-	b, err := client.Post(api, "text/plain", query)
+	status, b, err := client.Post(api, "text/plain", query)
 	if err != nil {
 		return err
 	}
 
-	if len(b) > 0 {
+	if !isSuccess(status) || len(b) > 0 {
 		return errors.New("influxdb error: " + string(b))
 	}
 
@@ -119,12 +122,12 @@ func (i InfluxDB) System(hostname string) error {
 	query += fmt.Sprintf("num.goroutine,host=%s value=%d\n", hostname, sys.NumGoroutine)
 
 	api := fmt.Sprintf("%s/write?db=%s", i.API, i.DB)
-	b, err := client.Post(api, "text/plain", query)
+	status, b, err := client.Post(api, "text/plain", query)
 	if err != nil {
 		return err
 	}
 
-	if len(b) > 0 {
+	if !isSuccess(status) || len(b) > 0 {
 		return errors.New("influxdb error: " + string(b))
 	}
 

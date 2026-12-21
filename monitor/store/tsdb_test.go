@@ -167,11 +167,8 @@ func TestTSDBPutUnreachable(t *testing.T) {
 	}
 }
 
-// KNOWN BUG: put ignores json.Unmarshal's error and never checks the HTTP
-// status, so a non-JSON error response from TSDB is reported as success.
+// put must report a non-JSON error response instead of treating it as success.
 func TestTSDBPutNonJSONResponseIsError(t *testing.T) {
-	t.Skip("known bug in tsdb.go put: Unmarshal error is ignored, so a non-JSON 500 returns nil")
-
 	sink, _ := fakeSink(t, http.StatusInternalServerError, "boom")
 	if err := (TSDB{API: sink.URL}).put(nil); err == nil {
 		t.Fatal("expected error for non-JSON response")
@@ -180,4 +177,11 @@ func TestTSDBPutNonJSONResponseIsError(t *testing.T) {
 
 func removeLast(host string) {
 	os.Remove(lastFlowPath(host))
+}
+
+func TestTSDBPutEmptySuccessBodyIsOK(t *testing.T) {
+	sink, _ := fakeSink(t, http.StatusNoContent, "")
+	if err := (TSDB{API: sink.URL}).put(nil); err != nil {
+		t.Errorf("204 with empty body: unexpected error %v", err)
+	}
 }

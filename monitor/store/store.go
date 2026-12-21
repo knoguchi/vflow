@@ -25,6 +25,7 @@ package store
 import (
 	"bytes"
 	"encoding/json"
+	"errors"
 	"io/ioutil"
 	"net/http"
 	"os"
@@ -137,21 +138,26 @@ func (c *Client) Get(url string, s interface{}) error {
 	return nil
 }
 
-// Post tries to digest metrics through HTTP w/ post method
-func (c *Client) Post(url string, cType, query string) ([]byte, error) {
+// Post sends query and returns the HTTP status and response body. Callers decide
+// what a non-2xx status means, since each backend reports errors differently.
+func (c *Client) Post(url string, cType, query string) (int, []byte, error) {
 	resp, err := c.client.Post(url, cType, bytes.NewBufferString(query))
 	if err != nil {
-		return nil, err
+		return 0, nil, err
 	}
 
 	defer resp.Body.Close()
 
 	body, err := ioutil.ReadAll(resp.Body)
 	if err != nil {
-		return nil, err
+		return resp.StatusCode, nil, err
 	}
 
-	return body, nil
+	return resp.StatusCode, body, nil
+}
+
+func isSuccess(status int) bool {
+	return status >= 200 && status <= 299
 }
 
 func getFlow(vhost, host string) (*Flow, *Flow, error) {
@@ -193,4 +199,13 @@ func getFlow(vhost, host string) (*Flow, *Flow, error) {
 	}
 
 	return flow, lastFlow, err
+}
+
+// checkInterval rejects a non-positive interval between two samples, which
+// happens when two runs fall in the same second and would divide by zero.
+func checkInterval(delta int64) error {
+	if delta <= 0 {
+		return errors.New("no time elapsed since the last sample")
+	}
+	return nil
 }

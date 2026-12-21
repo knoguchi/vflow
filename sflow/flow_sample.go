@@ -174,13 +174,18 @@ func (es *ExtSwitchData) unmarshal(r io.Reader) error {
 		return err
 	}
 
-	err = read(r, &es.SrcPriority)
+	err = read(r, &es.DstPriority)
 
 	return err
 }
 
 func (er *ExtRouterData) unmarshal(r io.Reader, l uint32) error {
 	var err error
+
+	// The record holds a next-hop address type and address plus two 4-byte masks.
+	if l < 8 {
+		return errors.New("extended router record too short")
+	}
 
 	buff := make([]byte, l-8)
 	if err = read(r, &buff); err != nil {

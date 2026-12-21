@@ -436,7 +436,8 @@ func (d *Decoder) decodeSet(mem MemCache, msg *Message) error {
 	}
 
 	// the next set should be greater than 4 bytes otherwise that's padding
-	for err == nil && (int(setHeader.Length)-(d.reader.ReadCount()-startCount) > 4) && d.reader.Len() > 4 {
+	// Fewer than 4 bytes left in this set is padding; a 4-byte record is valid.
+	for err == nil && int(setHeader.Length)-(d.reader.ReadCount()-startCount) >= 4 {
 		if setId := setHeader.FlowSetID; setId == 0 || setId == 1 {
 			// Template record or template option record
 			tr := TemplateRecord{}
