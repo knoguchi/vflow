@@ -3,7 +3,6 @@
 //: All Rights Reserved
 //:
 //: file:    ipfix_test.go
-//: details: TODO
 //: author:  Mehrdad Arshad Rad
 //: date:    03/01/2017
 //:

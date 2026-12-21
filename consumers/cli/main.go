@@ -3,7 +3,6 @@
 //: All Rights Reserved
 //:
 //: file:    main.go
-//: details: TODO
 //: author:  Mehrdad Arshad Rad
 //: date:    05/25/2017
 //:
