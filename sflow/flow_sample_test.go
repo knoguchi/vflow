@@ -5,7 +5,7 @@ import (
 	"net"
 	"testing"
 
-	"github.com/EdgeCast/vflow/packet"
+	"github.com/knoguchi/vflow/packet"
 )
 
 // flowSampleBody encodes a flow sample body (without the sample record header)

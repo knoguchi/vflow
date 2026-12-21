@@ -28,7 +28,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/EdgeCast/vflow/mirror"
+	"github.com/knoguchi/vflow/mirror"
 )
 
 const (

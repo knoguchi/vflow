@@ -29,8 +29,8 @@ import (
 	"io"
 	"net"
 
-	"github.com/EdgeCast/vflow/ipfix"
-	"github.com/EdgeCast/vflow/reader"
+	"github.com/knoguchi/vflow/ipfix"
+	"github.com/knoguchi/vflow/reader"
 )
 
 // nonfatalError marks a decode error that skips one set but keeps decoding.

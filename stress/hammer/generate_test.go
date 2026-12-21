@@ -7,9 +7,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/EdgeCast/vflow/ipfix"
-	"github.com/EdgeCast/vflow/mirror"
-	"github.com/EdgeCast/vflow/sflow"
+	"github.com/knoguchi/vflow/ipfix"
+	"github.com/knoguchi/vflow/mirror"
+	"github.com/knoguchi/vflow/sflow"
 
 	"golang.org/x/net/ipv4"
 )

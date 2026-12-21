@@ -28,7 +28,7 @@ import (
 	"fmt"
 	"net"
 
-	"github.com/EdgeCast/vflow/reader"
+	"github.com/knoguchi/vflow/reader"
 )
 
 type nonfatalError error
