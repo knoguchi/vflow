@@ -52,17 +52,15 @@ The IPFIX data decodes to JSON format and IDs are [IANA IPFIX element ID](http:/
 ## Build
 Given that the Go Language compiler is installed, you can build it with:
 ```
-go get github.com/EdgeCast/vflow/vflow
-cd $GOPATH/src/github.com/EdgeCast/vflow
+git clone https://github.com/knoguchi/vflow.git
+cd vflow
 
 make build
 or
 cd vflow; go build 
 ```
 ## Installation
-You can download and install pre-built debian package as below ([RPM and Linux binary are available](https://github.com/EdgeCast/vflow/releases)). 
-
-dpkg -i [vflow-0.9.0-x86_64.deb](https://github.com/EdgeCast/vflow/releases/download/v0.9.0/vflow-0.9.0-x86_64.deb)
+Build from source as above. `make dpkg` builds a Debian package in `scripts/`, which installs the layout below.
 
 Once you installed you need to configure the below files, for more information check [configuration guide](/docs/config.md):
 ```
