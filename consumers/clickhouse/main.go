@@ -32,8 +32,8 @@ import (
 	"time"
 
 	"github.com/ClickHouse/clickhouse-go"
-	"github.com/Shopify/sarama"
-	cluster "github.com/bsm/sarama-cluster"
+	"github.com/IBM/sarama"
+	"github.com/knoguchi/vflow/consumers/group"
 )
 
 type options struct {
@@ -88,16 +88,12 @@ func main() {
 
 	flag.Parse()
 
-	config := cluster.NewConfig()
-	config.Consumer.Return.Errors = true
-	config.Group.Return.Notifications = true
-
 	for i := 0; i < 5; i++ {
 		go ingestClickHouse(ch)
 	}
 
 	runWorkers(opts.Workers, func() (consumerSource, error) {
-		return cluster.NewConsumer([]string{opts.Broker}, "mygroup", []string{opts.Topic}, config)
+		return group.Open([]string{opts.Broker}, "mygroup", []string{opts.Topic})
 	}, 10*time.Second, opts.Debug, ch)
 }
 

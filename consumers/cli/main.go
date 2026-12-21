@@ -30,8 +30,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/Shopify/sarama"
-	cluster "github.com/bsm/sarama-cluster"
+	"github.com/IBM/sarama"
+	"github.com/knoguchi/vflow/consumers/group"
 )
 
 type options struct {
@@ -79,12 +79,8 @@ func init() {
 func main() {
 	flag.Parse()
 
-	config := cluster.NewConfig()
-	config.Consumer.Return.Errors = true
-	config.Group.Return.Notifications = true
-
 	runWorkers(opts.Workers, func() (consumerSource, error) {
-		return cluster.NewConsumer([]string{opts.Broker}, "mygroup", []string{opts.Topic}, config)
+		return group.Open([]string{opts.Broker}, "mygroup", []string{opts.Topic})
 	}, 10*time.Second, opts.Debug, opts.Id, opts.Value)
 }
 
