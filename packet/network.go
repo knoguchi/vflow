@@ -54,6 +54,7 @@ type IPv6Header struct {
 	Dst          string // destination address
 }
 
+// OtherTransportLayer is used for IP protocols without a decoder, such as GRE or ESP.
 type OtherTransportLayer struct {
 }
 
