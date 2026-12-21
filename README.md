@@ -1,6 +1,6 @@
 ![vFlow](docs/imgs/vflow_logo.png?raw=true "vFlow logo")
 ##
-[![Build Status](https://github.com/knoguchi/vflow/workflows/vflow/badge.svg)](https://github.com/knoguchi/vflow/actions?query=workflow%3Avflow) [![GoDev](https://pkg.go.dev/badge/github.com/EdgeCast/vflow?utm_source=godoc)](https://pkg.go.dev/github.com/EdgeCast/vflow)
+[![Build Status](https://github.com/knoguchi/vflow/workflows/vflow/badge.svg)](https://github.com/knoguchi/vflow/actions?query=workflow%3Avflow)
 
 High-performance, scalable and reliable IPFIX, sFlow and Netflow collector (written in pure Golang).
 
