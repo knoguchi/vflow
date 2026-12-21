@@ -59,6 +59,8 @@ make build
 or
 cd vflow; go build 
 ```
+
+`make consumers` builds the Kafka consumer examples (`cli` and `clickhouse`) into `bin/`.
 ## Installation
 Build from source as above. `make dpkg` builds a Debian package in `scripts/`, which installs the layout below.
 

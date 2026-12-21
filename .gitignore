@@ -15,3 +15,5 @@ scripts/dpkg/lib/
 scripts/dpkg/usr/
 scripts/*.deb
 scripts/dpkg/var/
+
+bin/
