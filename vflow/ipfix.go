@@ -40,7 +40,8 @@ type IPFIX struct {
 	port    int
 	addr    string
 	workers int
-	stop    bool
+	stop    atomic.Bool
+	done    chan struct{}
 	stats   IPFIXStats
 	pool    chan chan struct{}
 }
@@ -82,6 +83,7 @@ var (
 // NewIPFIX constructs IPFIX
 func NewIPFIX() *IPFIX {
 	return &IPFIX{
+		done:    make(chan struct{}),
 		port:    opts.IPFIXPort,
 		addr:    opts.IPFIXAddr,
 		workers: opts.IPFIXWorkers,
@@ -94,6 +96,7 @@ func (i *IPFIX) run() {
 		logger.Println("ipfix has been disabled")
 		return
 	}
+	defer close(i.done)
 
 	i.pool = make(chan chan struct{}, maxWorkers)
 
@@ -155,7 +158,7 @@ func (i *IPFIX) run() {
 		i.dynWorkers()
 	}()
 
-	for !i.stop {
+	for !i.stop.Load() {
 		b := ipfixBuffer.Get().([]byte)
 		conn.SetReadDeadline(time.Now().Add(1e9))
 		n, raddr, err := conn.ReadFromUDP(b)
@@ -174,10 +177,10 @@ func (i *IPFIX) shutdown() {
 		return
 	}
 
-	// stop reading from UDP listener
-	i.stop = true
+	// stop reading from UDP listener and wait for the read loop to exit
+	i.stop.Store(true)
 	logger.Println("stopping ipfix service gracefully ...")
-	time.Sleep(1 * time.Second)
+	<-i.done
 
 	// dump the templates to storage
 	if err := mCache.Dump(opts.IPFIXTplCacheFile); err != nil {
@@ -277,14 +280,14 @@ func (i *IPFIX) status() *IPFIXStats {
 func (i *IPFIX) dynWorkers() {
 	var load, nSeq, newWorkers, workers, n int
 
-	tick := time.Tick(120 * time.Second)
+	tick := time.Tick(dynTickInterval)
 
-	for {
+	for !i.stop.Load() {
 		<-tick
 		load = 0
 
 		for n = 0; n < 30; n++ {
-			time.Sleep(1 * time.Second)
+			time.Sleep(dynSampleInterval)
 			load += len(ipfixUDPCh)
 		}
 

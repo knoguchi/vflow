@@ -47,7 +47,8 @@ type SFlow struct {
 	port    int
 	addr    string
 	workers int
-	stop    bool
+	stop    atomic.Bool
+	done    chan struct{}
 	stats   SFlowStats
 	conn    *net.UDPConn
 	pool    chan chan struct{}
@@ -64,6 +65,11 @@ type SFlowStats struct {
 }
 
 var (
+	// dynamic worker timing: how often load is checked and how long each
+	// sample lasts. Tests shorten them.
+	dynTickInterval   = 120 * time.Second
+	dynSampleInterval = time.Second
+
 	sFlowUDPCh = make(chan SFUDPMsg, 1000)
 	sFlowMCh   = make(chan SFUDPMsg, 1000)
 	sFlowMQCh  = make(chan []byte, 1000)
@@ -81,6 +87,7 @@ var (
 // NewSFlow constructs sFlow collector
 func NewSFlow() *SFlow {
 	return &SFlow{
+		done:    make(chan struct{}),
 		port:    opts.SFlowPort,
 		addr:    opts.SFlowAddr,
 		workers: opts.SFlowWorkers,
@@ -94,6 +101,7 @@ func (s *SFlow) run() {
 		logger.Println("sflow has been disabled")
 		return
 	}
+	defer close(s.done)
 
 	s.pool = make(chan chan struct{}, maxWorkers)
 
@@ -144,7 +152,7 @@ func (s *SFlow) run() {
 		s.dynWorkers()
 	}()
 
-	for !s.stop {
+	for !s.stop.Load() {
 		b := sFlowBuffer.Get().([]byte)
 		s.conn.SetReadDeadline(time.Now().Add(1e9))
 		n, raddr, err := s.conn.ReadFromUDP(b)
@@ -163,11 +171,13 @@ func (s *SFlow) shutdown() {
 		return
 	}
 
-	// stop reading from UDP listener
-	s.stop = true
+	// stop reading from UDP listener and wake the read loop now
+	s.stop.Store(true)
 	logger.Println("stopping sflow service gracefully ...")
-	time.Sleep(1 * time.Second)
 	s.conn.Close()
+
+	// wait for the read loop to stop sending before closing its channel
+	<-s.done
 	logger.Println("sFlow has been shutdown")
 	close(sFlowUDPCh)
 }
@@ -253,14 +263,14 @@ func (s *SFlow) status() *SFlowStats {
 func (s *SFlow) dynWorkers() {
 	var load, nSeq, newWorkers, workers, n int
 
-	tick := time.Tick(120 * time.Second)
+	tick := time.Tick(dynTickInterval)
 
-	for {
+	for !s.stop.Load() {
 		<-tick
 		load = 0
 
 		for n = 0; n < 30; n++ {
-			time.Sleep(1 * time.Second)
+			time.Sleep(dynSampleInterval)
 			load += len(sFlowUDPCh)
 		}
 

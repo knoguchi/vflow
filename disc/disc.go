@@ -127,42 +127,54 @@ func Listen(ip, port string) (*Discovery, error) {
 	}
 
 	go func() {
-
-		var (
-			addr net.Addr
-			err  error
-		)
-
-		for {
+		read := func(b []byte) (net.Addr, error) {
+			var addr net.Addr
+			var err error
 
 			if net.ParseIP(ip).To4() != nil {
-				_, _, addr, err = conn.(*ipv4.PacketConn).ReadFrom(buff)
+				_, _, addr, err = conn.(*ipv4.PacketConn).ReadFrom(b)
 			} else {
-				_, _, addr, err = conn.(*ipv6.PacketConn).ReadFrom(buff)
+				_, _, addr, err = conn.(*ipv6.PacketConn).ReadFrom(b)
 			}
-
-			if err != nil {
-				continue
-			}
-
-			host, _, err := net.SplitHostPort(addr.String())
-			if err != nil {
-				continue
-			}
-
-			if _, ok := laddrs[host]; ok {
-				continue
-			}
-
-			disc.mu.Lock()
-			disc.vFlowServers[host] = vFlowServer{time.Now().Unix()}
-			disc.mu.Unlock()
-
+			return addr, err
 		}
 
+		disc.receive(read, laddrs, buff)
 	}()
 
 	return disc, nil
+}
+
+// receive records hello packets from read until the socket is closed.
+// Read errors other than net.ErrClosed are skipped.
+func (d *Discovery) receive(read func([]byte) (net.Addr, error), laddrs map[string]struct{}, buf []byte) {
+	for {
+		addr, err := read(buf)
+		if errors.Is(err, net.ErrClosed) {
+			return
+		}
+		if err != nil {
+			continue
+		}
+
+		d.record(addr, laddrs)
+	}
+}
+
+// record stores the sender of a hello packet, ignoring our own addresses
+func (d *Discovery) record(addr net.Addr, laddrs map[string]struct{}) {
+	host, _, err := net.SplitHostPort(addr.String())
+	if err != nil {
+		return
+	}
+
+	if _, ok := laddrs[host]; ok {
+		return
+	}
+
+	d.mu.Lock()
+	d.vFlowServers[host] = vFlowServer{time.Now().Unix()}
+	d.mu.Unlock()
 }
 
 // Nodes returns a slice of available vFlow nodes

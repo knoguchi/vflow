@@ -30,6 +30,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/Shopify/sarama"
 	cluster "github.com/bsm/sarama-cluster"
 )
 
@@ -52,6 +53,18 @@ type ipfix struct {
 	DataSets [][]dataField
 }
 
+// msgSource is the part of a cluster consumer the worker loop needs
+type msgSource interface {
+	Messages() <-chan *sarama.ConsumerMessage
+	MarkOffset(msg *sarama.ConsumerMessage, metadata string)
+}
+
+// consumerSource is a msgSource that can be closed
+type consumerSource interface {
+	msgSource
+	Close() error
+}
+
 var opts options
 
 func init() {
@@ -61,64 +74,87 @@ func init() {
 	flag.BoolVar(&opts.Debug, "debug", false, "enabled/disabled debug")
 	flag.IntVar(&opts.Id, "id", 12, "IPFIX element ID")
 	flag.IntVar(&opts.Workers, "workers", 16, "workers number / partition number")
-
-	flag.Parse()
 }
 
 func main() {
-	var wg sync.WaitGroup
+	flag.Parse()
 
 	config := cluster.NewConfig()
 	config.Consumer.Return.Errors = true
 	config.Group.Return.Notifications = true
 
-	wg.Add(opts.Workers)
+	runWorkers(opts.Workers, func() (consumerSource, error) {
+		return cluster.NewConsumer([]string{opts.Broker}, "mygroup", []string{opts.Topic}, config)
+	}, 10*time.Second, opts.Debug, opts.Id, opts.Value)
+}
 
-	for i := 0; i < opts.Workers; i++ {
+// runWorkers starts one consumer per worker and blocks until all of them stop.
+func runWorkers(workers int, open func() (consumerSource, error), every time.Duration, debug bool, id int, value string) {
+	var wg sync.WaitGroup
+
+	wg.Add(workers)
+
+	for i := 0; i < workers; i++ {
 		go func(ti int) {
-			var objmap ipfix
+			defer wg.Done()
 
-			brokers := []string{opts.Broker}
-			topics := []string{opts.Topic}
-			consumer, err := cluster.NewConsumer(brokers, "mygroup", topics, config)
-
+			consumer, err := open()
 			if err != nil {
 				panic(err)
 			}
 			defer consumer.Close()
 
-			pCount := 0
-			count := 0
-			tik := time.Tick(10 * time.Second)
-
-			for {
-				select {
-				case <-tik:
-					if opts.Debug {
-						log.Printf("partition GroupId#%d,  rate=%d\n", ti, (count-pCount)/10)
-					}
-					pCount = count
-				case msg, more := <-consumer.Messages():
-					if more {
-						if err := json.Unmarshal(msg.Value, &objmap); err != nil {
-							log.Println(err)
-						} else {
-							for _, data := range objmap.DataSets {
-								for _, dd := range data {
-									if dd.I == opts.Id && dd.V == opts.Value {
-										log.Printf("%#v\n", data)
-									}
-								}
-							}
-						}
-
-						consumer.MarkOffset(msg, "")
-						count++
-					}
-				}
-			}
+			consume(ti, consumer, time.Tick(every), debug, id, value)
 		}(i)
 	}
 
 	wg.Wait()
+}
+
+// consume reads messages until the source's channel is closed, logging the
+// data sets whose element id carries the wanted value and marking each offset.
+func consume(ti int, src msgSource, tick <-chan time.Time, debug bool, id int, value string) {
+	pCount := 0
+	count := 0
+
+	for {
+		select {
+		case <-tick:
+			if debug {
+				log.Printf("partition GroupId#%d,  rate=%d\n", ti, (count-pCount)/10)
+			}
+			pCount = count
+		case msg, more := <-src.Messages():
+			if !more {
+				return
+			}
+			for _, data := range matchDataSets(msg.Value, id, value) {
+				log.Printf("%#v\n", data)
+			}
+
+			src.MarkOffset(msg, "")
+			count++
+		}
+	}
+}
+
+// matchDataSets decodes one IPFIX JSON record and returns a copy of each data
+// set for every field that has element id with the wanted value.
+// Decode errors are logged and yield nil.
+func matchDataSets(raw []byte, id int, value string) [][]dataField {
+	var objmap ipfix
+	if err := json.Unmarshal(raw, &objmap); err != nil {
+		log.Println(err)
+		return nil
+	}
+
+	var out [][]dataField
+	for _, data := range objmap.DataSets {
+		for _, dd := range data {
+			if dd.I == id && dd.V == value {
+				out = append(out, data)
+			}
+		}
+	}
+	return out
 }

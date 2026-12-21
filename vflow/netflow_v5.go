@@ -40,7 +40,8 @@ type NetflowV5 struct {
 	port    int
 	addr    string
 	workers int
-	stop    bool
+	stop    atomic.Bool
+	done    chan struct{}
 	stats   NetflowV5Stats
 	pool    chan chan struct{}
 }
@@ -76,6 +77,7 @@ var (
 // NewNetflowV5 constructs NetflowV5
 func NewNetflowV5() *NetflowV5 {
 	return &NetflowV5{
+		done:    make(chan struct{}),
 		port:    opts.NetflowV5Port,
 		addr:    opts.NetflowV5Addr,
 		workers: opts.NetflowV5Workers,
@@ -88,6 +90,7 @@ func (i *NetflowV5) run() {
 		logger.Println("netflow v5 has been disabled")
 		return
 	}
+	defer close(i.done)
 
 	i.pool = make(chan chan struct{}, maxWorkers)
 
@@ -136,7 +139,7 @@ func (i *NetflowV5) run() {
 		i.dynWorkers()
 	}()
 
-	for !i.stop {
+	for !i.stop.Load() {
 		b := netflowV5Buffer.Get().([]byte)
 		conn.SetReadDeadline(time.Now().Add(1e9))
 		n, raddr, err := conn.ReadFromUDP(b)
@@ -155,10 +158,10 @@ func (i *NetflowV5) shutdown() {
 		return
 	}
 
-	// stop reading from UDP listener
-	i.stop = true
+	// stop reading from UDP listener and wait for the read loop to exit
+	i.stop.Store(true)
 	logger.Println("stopping netflow v5 service gracefully ...")
-	time.Sleep(1 * time.Second)
+	<-i.done
 
 	// logging and close UDP channel
 	logger.Println("netflow v5 has been shutdown")
@@ -241,14 +244,14 @@ func (i *NetflowV5) status() *NetflowV5Stats {
 func (i *NetflowV5) dynWorkers() {
 	var load, nSeq, newWorkers, workers, n int
 
-	tick := time.Tick(120 * time.Second)
+	tick := time.Tick(dynTickInterval)
 
-	for {
+	for !i.stop.Load() {
 		<-tick
 		load = 0
 
 		for n = 0; n < 30; n++ {
-			time.Sleep(1 * time.Second)
+			time.Sleep(dynSampleInterval)
 			load += len(netflowV5UDPCh)
 		}
 

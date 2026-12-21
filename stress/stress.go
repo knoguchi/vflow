@@ -55,40 +55,78 @@ func init() {
 	flag.IntVar(&opts.ipfixRateLimit, "ipfix-rate-limit", opts.ipfixRateLimit, "ipfix rate limit packets per second")
 	flag.IntVar(&opts.sflowRateLimit, "sflow-rate-limit", opts.sflowRateLimit, "sflow rate limit packets per second")
 	flag.StringVar(&opts.vflowAddr, "vflow-addr", opts.vflowAddr, "vflow ip address")
-
-	flag.Parse()
 }
 
+// attacker is a traffic generator that runs until it fails.
+type attacker interface {
+	Run()
+}
+
+// Generator constructors and the attack loop are variables so tests can
+// replace them; the real ones open raw sockets and never return.
+var (
+	newIPFIX = hammer.NewIPFIX
+	newSFlow = hammer.NewSFlow
+	attack   = runAll
+)
+
 func main() {
-	var (
-		wg    sync.WaitGroup
-		vflow = net.ParseIP(opts.vflowAddr)
-	)
+	flag.Parse()
 
-	wg.Add(1)
-	go func() {
-		var err error
-		defer wg.Done()
-		ipfix, _ := hammer.NewIPFIX(vflow)
-		ipfix.Port = opts.ipfixPort
-		ipfix.Tick, err = time.ParseDuration(opts.ipfixTick)
-		ipfix.RateLimit = opts.ipfixRateLimit
-		if err != nil {
-			log.Fatal(err)
-		}
-		ipfix.Run()
-	}()
+	if err := run(opts.vflowAddr); err != nil {
+		log.Fatal(err)
+	}
+}
 
-	wg.Add(1)
-	go func() {
-		defer wg.Done()
-		sflow, _ := hammer.NewSFlow(vflow)
-		sflow.Port = opts.sflowPort
-		sflow.RateLimit = opts.sflowRateLimit
-		sflow.Run()
-	}()
+// run builds and configures both generators for the target address and
+// starts them.
+func run(addr string) error {
+	vflow := net.ParseIP(addr)
 
-	log.Printf("Stress is attacking %s target ...", opts.vflowAddr)
+	ipfix, err := newIPFIX(vflow)
+	if err != nil {
+		return err
+	}
+	sflow, err := newSFlow(vflow)
+	if err != nil {
+		return err
+	}
+	if err := configure(ipfix, sflow); err != nil {
+		return err
+	}
 
+	log.Printf("Stress is attacking %s target ...", addr)
+
+	attack(ipfix, sflow)
+	return nil
+}
+
+// configure applies the command line options to the generators.
+func configure(ipfix *hammer.IPFIX, sflow *hammer.SFlow) error {
+	tick, err := time.ParseDuration(opts.ipfixTick)
+	if err != nil {
+		return err
+	}
+
+	ipfix.Port = opts.ipfixPort
+	ipfix.Tick = tick
+	ipfix.RateLimit = opts.ipfixRateLimit
+
+	sflow.Port = opts.sflowPort
+	sflow.RateLimit = opts.sflowRateLimit
+
+	return nil
+}
+
+// runAll runs every attacker concurrently and waits for all of them.
+func runAll(attackers ...attacker) {
+	var wg sync.WaitGroup
+	for _, a := range attackers {
+		wg.Add(1)
+		go func(a attacker) {
+			defer wg.Done()
+			a.Run()
+		}(a)
+	}
 	wg.Wait()
 }

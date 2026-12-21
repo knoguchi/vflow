@@ -35,26 +35,25 @@ func init() {
 
 func TestMirrorIPFIX(t *testing.T) {
 	var (
-		msg   = make(chan IPFIXUDPMsg, 1)
-		fb    = make(chan IPFIXUDPMsg)
-		dst   = net.ParseIP("127.0.0.1")
-		ready = make(chan struct{})
+		msg  = make(chan IPFIXUDPMsg, 1)
+		fb   = make(chan IPFIXUDPMsg)
+		dst  = net.ParseIP("127.0.0.1")
+		errc = make(chan error, 1)
 	)
 
 	go func() {
-		err := mirrorIPFIX(dst, 10024, msg)
-		if err != nil {
-			if strings.Contains(err.Error(), "not permitted") {
-				t.Log(err)
-				ready <- struct{}{}
-			} else {
-				t.Error("unexpected error", err)
-				return
-			}
-		}
+		errc <- mirrorIPFIX(dst, 10024, msg)
 	}()
 
-	time.Sleep(2 * time.Second)
+	// mirrorIPFIX only returns early when it cannot open a raw socket
+	select {
+	case err := <-errc:
+		if strings.Contains(err.Error(), "not permitted") {
+			t.Skip("raw sockets need CAP_NET_RAW:", err)
+		}
+		t.Fatal("unexpected error", err)
+	case <-time.After(500 * time.Millisecond):
+	}
 
 	go func() {
 		b := make([]byte, 1500)
@@ -66,31 +65,29 @@ func TestMirrorIPFIX(t *testing.T) {
 		conn, err := net.ListenUDP("udp", laddr)
 		if err != nil {
 			t.Error("unexpected error", err)
+			return
 		}
-
-		close(ready)
+		defer conn.Close()
 
 		n, raddr, err := conn.ReadFrom(b)
 		if err != nil {
 			t.Error("unexpected error", err)
+			return
 		}
 
 		host, _, err := net.SplitHostPort(raddr.String())
 		if err != nil {
 			t.Error("unexpected error", err)
+			return
 		}
 
 		fb <- IPFIXUDPMsg{
 			body:  b[:n],
 			raddr: &net.UDPAddr{IP: net.ParseIP(host)},
 		}
-
 	}()
 
-	_, ok := <-ready
-	if ok {
-		return
-	}
+	time.Sleep(2 * time.Second)
 
 	body := []byte("hello")
 

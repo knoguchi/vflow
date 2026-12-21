@@ -40,7 +40,8 @@ type NetflowV9 struct {
 	port    int
 	addr    string
 	workers int
-	stop    bool
+	stop    atomic.Bool
+	done    chan struct{}
 	stats   NetflowV9Stats
 	pool    chan chan struct{}
 }
@@ -78,6 +79,7 @@ var (
 // NewNetflowV9 constructs NetflowV9
 func NewNetflowV9() *NetflowV9 {
 	return &NetflowV9{
+		done:    make(chan struct{}),
 		port:    opts.NetflowV9Port,
 		addr:    opts.NetflowV9Addr,
 		workers: opts.NetflowV9Workers,
@@ -90,6 +92,7 @@ func (i *NetflowV9) run() {
 		logger.Println("netflow v9 has been disabled")
 		return
 	}
+	defer close(i.done)
 
 	i.pool = make(chan chan struct{}, maxWorkers)
 
@@ -140,7 +143,7 @@ func (i *NetflowV9) run() {
 		i.dynWorkers()
 	}()
 
-	for !i.stop {
+	for !i.stop.Load() {
 		b := netflowV9Buffer.Get().([]byte)
 		conn.SetReadDeadline(time.Now().Add(1e9))
 		n, raddr, err := conn.ReadFromUDP(b)
@@ -159,10 +162,10 @@ func (i *NetflowV9) shutdown() {
 		return
 	}
 
-	// stop reading from UDP listener
-	i.stop = true
+	// stop reading from UDP listener and wait for the read loop to exit
+	i.stop.Store(true)
 	logger.Println("stopping netflow v9 service gracefully ...")
-	time.Sleep(1 * time.Second)
+	<-i.done
 
 	// dump the templates to storage
 	if err := mCacheNF9.Dump(opts.NetflowV9TplCacheFile); err != nil {
@@ -250,14 +253,14 @@ func (i *NetflowV9) status() *NetflowV9Stats {
 func (i *NetflowV9) dynWorkers() {
 	var load, nSeq, newWorkers, workers, n int
 
-	tick := time.Tick(120 * time.Second)
+	tick := time.Tick(dynTickInterval)
 
-	for {
+	for !i.stop.Load() {
 		<-tick
 		load = 0
 
 		for n = 0; n < 30; n++ {
-			time.Sleep(1 * time.Second)
+			time.Sleep(dynSampleInterval)
 			load += len(netflowV9UDPCh)
 		}
 

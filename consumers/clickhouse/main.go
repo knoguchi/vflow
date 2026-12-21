@@ -32,6 +32,7 @@ import (
 	"time"
 
 	"github.com/ClickHouse/clickhouse-go"
+	"github.com/Shopify/sarama"
 	cluster "github.com/bsm/sarama-cluster"
 )
 
@@ -61,6 +62,18 @@ type dIPFIXSample struct {
 	proto  uint8
 }
 
+// msgSource is the part of a cluster consumer the worker loop needs
+type msgSource interface {
+	Messages() <-chan *sarama.ConsumerMessage
+	MarkOffset(msg *sarama.ConsumerMessage, metadata string)
+}
+
+// consumerSource is a msgSource that can be closed
+type consumerSource interface {
+	msgSource
+	Close() error
+}
+
 var opts options
 
 func init() {
@@ -68,15 +81,12 @@ func init() {
 	flag.StringVar(&opts.Topic, "topic", "vflow.ipfix", "kafka topic")
 	flag.BoolVar(&opts.Debug, "debug", false, "enabled/disabled debug")
 	flag.IntVar(&opts.Workers, "workers", 16, "workers number / partition number")
-
-	flag.Parse()
 }
 
 func main() {
-	var (
-		wg sync.WaitGroup
-		ch = make(chan ipfix, 10000)
-	)
+	var ch = make(chan ipfix, 10000)
+
+	flag.Parse()
 
 	config := cluster.NewConfig()
 	config.Consumer.Return.Errors = true
@@ -86,52 +96,124 @@ func main() {
 		go ingestClickHouse(ch)
 	}
 
-	wg.Add(opts.Workers)
+	runWorkers(opts.Workers, func() (consumerSource, error) {
+		return cluster.NewConsumer([]string{opts.Broker}, "mygroup", []string{opts.Topic}, config)
+	}, 10*time.Second, opts.Debug, ch)
+}
 
-	for i := 0; i < opts.Workers; i++ {
+// runWorkers starts one consumer per worker and blocks until all of them stop.
+func runWorkers(workers int, open func() (consumerSource, error), every time.Duration, debug bool, ch chan<- ipfix) {
+	var wg sync.WaitGroup
+
+	wg.Add(workers)
+
+	for i := 0; i < workers; i++ {
 		go func(ti int) {
-			brokers := []string{opts.Broker}
-			topics := []string{opts.Topic}
-			consumer, err := cluster.NewConsumer(brokers, "mygroup", topics, config)
+			defer wg.Done()
 
+			consumer, err := open()
 			if err != nil {
 				panic(err)
 			}
 			defer consumer.Close()
 
-			pCount := 0
-			count := 0
-			tik := time.Tick(10 * time.Second)
-
-			for {
-				select {
-				case <-tik:
-					if opts.Debug {
-						log.Printf("partition GroupId#%d,  rate=%d\n", ti, (count-pCount)/10)
-					}
-					pCount = count
-				case msg, more := <-consumer.Messages():
-					objmap := ipfix{}
-					if more {
-						if err := json.Unmarshal(msg.Value, &objmap); err != nil {
-							log.Println(err)
-						} else {
-							ch <- objmap
-						}
-						consumer.MarkOffset(msg, "")
-						count++
-					}
-				}
-			}
+			consume(ti, consumer, time.Tick(every), debug, ch)
 		}(i)
 	}
 
 	wg.Wait()
 }
 
-func ingestClickHouse(ch chan ipfix) {
+// consume reads messages until the source's channel is closed, forwarding each
+// decoded record to ch and marking its offset.
+func consume(ti int, src msgSource, tick <-chan time.Time, debug bool, ch chan<- ipfix) {
+	pCount := 0
+	count := 0
+
+	for {
+		select {
+		case <-tick:
+			if debug {
+				log.Printf("partition GroupId#%d,  rate=%d\n", ti, (count-pCount)/10)
+			}
+			pCount = count
+		case msg, more := <-src.Messages():
+			if !more {
+				return
+			}
+			handleMessage(msg.Value, ch)
+
+			src.MarkOffset(msg, "")
+			count++
+		}
+	}
+}
+
+// handleMessage decodes one IPFIX JSON record and forwards it to ch.
+// Decode errors are logged and the record is dropped.
+func handleMessage(raw []byte, ch chan<- ipfix) {
+	var objmap ipfix
+	if err := json.Unmarshal(raw, &objmap); err != nil {
+		log.Println(err)
+		return
+	}
+	ch <- objmap
+}
+
+// decodeDataSet maps the IPFIX elements of one data set onto a sample row.
+func decodeDataSet(data []dataField) dIPFIXSample {
+	s := dIPFIXSample{}
+	for _, dd := range data {
+		switch dd.I {
+		case 8, 27:
+			s.src = dd.V.(string)
+		case 12, 28:
+			s.dst = dd.V.(string)
+		case 16:
+			s.srcASN = uint64(dd.V.(float64))
+		case 17:
+			s.dstASN = uint64(dd.V.(float64))
+		case 4:
+			s.proto = uint8(dd.V.(float64))
+		}
+	}
+	return s
+}
+
+// batchSize is the number of records written per transaction
+const batchSize = 10000
+
+// sampleExecer is the part of *sql.Stmt used to write one row
+type sampleExecer interface {
+	Exec(args ...interface{}) (sql.Result, error)
+}
+
+// insertSamples takes n records from ch and writes one row per data set.
+func insertSamples(stmt sampleExecer, ch <-chan ipfix, n int) error {
 	var sample ipfix
 
+	for i := 0; i < n; i++ {
+		sample = <-ch
+		for _, data := range sample.DataSets {
+			s := decodeDataSet(data)
+			if _, err := stmt.Exec(
+				time.Now(),
+				time.Now(),
+				sample.AgentID,
+				s.src,
+				s.dst,
+				s.srcASN,
+				s.dstASN,
+				s.proto,
+			); err != nil {
+				return err
+			}
+		}
+	}
+	return nil
+}
+
+func ingestClickHouse(ch chan ipfix) {
 	connect, err := sql.Open("clickhouse", "tcp://127.0.0.1:9000?debug=false")
 	if err != nil {
 		log.Fatal(err)
@@ -155,39 +237,8 @@ func ingestClickHouse(ch chan ipfix) {
 			log.Fatal(err)
 		}
 
-		for i := 0; i < 10000; i++ {
-
-			sample = <-ch
-			for _, data := range sample.DataSets {
-				s := dIPFIXSample{}
-				for _, dd := range data {
-					switch dd.I {
-					case 8, 27:
-						s.src = dd.V.(string)
-					case 12, 28:
-						s.dst = dd.V.(string)
-					case 16:
-						s.srcASN = uint64(dd.V.(float64))
-					case 17:
-						s.dstASN = uint64(dd.V.(float64))
-					case 4:
-						s.proto = uint8(dd.V.(float64))
-					}
-				}
-				if _, err := stmt.Exec(
-					time.Now(),
-					time.Now(),
-					sample.AgentID,
-					s.src,
-					s.dst,
-					s.srcASN,
-					s.dstASN,
-					s.proto,
-				); err != nil {
-					log.Fatal(err)
-				}
-
-			}
+		if err := insertSamples(stmt, ch, batchSize); err != nil {
+			log.Fatal(err)
 		}
 
 		go func(tx *sql.Tx) {
