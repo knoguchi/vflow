@@ -3,7 +3,6 @@
 //: All Rights Reserved
 //:
 //: file:    hammer.go
-//: details: TODO
 //: author:  Mehrdad Arshad Rad
 //: date:    03/01/2017
 //:

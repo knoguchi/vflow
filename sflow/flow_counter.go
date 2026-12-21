@@ -3,7 +3,6 @@
 //: All Rights Reserved
 //:
 //: file:    flow_counter.go
-//: details: TODO
 //: author:  Mehrdad Arshad Rad
 //: date:    08/08/2018
 //:

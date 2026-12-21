@@ -3,7 +3,6 @@
 //: All Rights Reserved
 //:
 //: file:    network.go
-//: details: TODO
 //: author:  Mehrdad Arshad Rad
 //: date:    02/01/2017
 //:

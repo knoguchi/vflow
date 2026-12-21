@@ -2,24 +2,17 @@
 
 ## Download and install vFlow 
 ### Debian Package
-``` 
-wget https://github.com/EdgeCast/vflow/releases/download/v0.4.1/vflow-0.4.1-amd64.deb
-dpkg -i vflow-0.4.1-amd64.deb
+Build the package from source (needs Go and `dpkg-deb`), then install it:
 ```
-### RPM Package
+git clone https://github.com/knoguchi/vflow.git
+cd vflow
+make dpkg
+sudo dpkg -i scripts/vflow-*-amd64.deb
 ```
-wget https://github.com/EdgeCast/vflow/releases/download/v0.4.1/vflow-0.4.1.amd64.rpm
-rpm -ivh vflow-0.4.1.amd64.rpm 
-or
-yum localinstall vflow-0.4.1.amd64.rpm
-```
+Release packages are listed at https://github.com/knoguchi/vflow/releases.
 
 ## Download NSQ
-```
-wget https://s3.amazonaws.com/bitly-downloads/nsq/nsq-1.0.0-compat.linux-amd64.go1.8.tar.gz
-tar -xvf nsq-1.0.0-compat.linux-amd64.go1.8.tar.gz
-cp nsq-1.0.0-compat.linux-amd64.go1.8/bin/* /usr/bin
-```
+Install NSQ from https://nsq.io/deployment/installing.html.
 ## NSQ - start service
 
 ```

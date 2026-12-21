@@ -3,7 +3,6 @@
 //: All Rights Reserved
 //:
 //: file:    main.go
-//: details: TODO
 //: author:  Mehrdad Arshad Rad
 //: date:    06/01/2017
 //:
@@ -20,7 +19,7 @@
 //: limitations under the License.
 //: ----------------------------------------------------------------------------
 
-// Package main is the vflow IPFIX consumer for the ClickHouse database (https://clickhouse.yandex)
+// Package main is the vflow IPFIX consumer for the ClickHouse database (https://clickhouse.com)
 package main
 
 import (

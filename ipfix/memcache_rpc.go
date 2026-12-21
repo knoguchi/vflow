@@ -3,7 +3,6 @@
 //: All Rights Reserved
 //:
 //: file:    memcache_rpc.go
-//: details: TODO
 //: author:  Mehrdad Arshad Rad
 //: date:    02/01/2017
 //:
@@ -201,7 +200,6 @@ func RPC(m MemCache, config *RPCConfig) {
 	}
 }
 func vFlowDiscovery() (*Discovery, error) {
-	// TODO
 	disc := &Discovery{
 		group: net.ParseIP("224.0.0.55"),
 		port:  1024,

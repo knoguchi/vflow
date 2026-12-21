@@ -2,17 +2,14 @@
 
 ## Download and install vFlow 
 ### Debian Package
-``` 
-wget https://github.com/EdgeCast/vflow/releases/download/v0.4.1/vflow-0.4.1-amd64.deb
-dpkg -i vflow-0.4.1-amd64.deb
+Build the package from source (needs Go and `dpkg-deb`), then install it:
 ```
-### RPM Package
+git clone https://github.com/knoguchi/vflow.git
+cd vflow
+make dpkg
+sudo dpkg -i scripts/vflow-*-amd64.deb
 ```
-wget https://github.com/EdgeCast/vflow/releases/download/v0.4.1/vflow-0.4.1.amd64.rpm
-rpm -ivh vflow-0.4.1.amd64.rpm 
-or
-yum localinstall vflow-0.4.1.amd64.rpm
-```
+Release packages are listed at https://github.com/knoguchi/vflow/releases.
 ## Download Kafka
 ```
 wget https://www.apache.org/dyn/closer.cgi?path=/kafka/0.11.0.0/kafka_2.11-0.11.0.0.tgz
