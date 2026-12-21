@@ -25,7 +25,6 @@ package discovery
 
 import (
 	"errors"
-	"log"
 	"net"
 	"strconv"
 	"sync"
@@ -111,7 +110,7 @@ func Listen(ip, port string) (*Discovery, error) {
 	} else {
 		conn = ipv6.NewPacketConn(c)
 		for _, i := range ifs {
-			err = conn.(*ipv4.PacketConn).JoinGroup(
+			err = conn.(*ipv6.PacketConn).JoinGroup(
 				&i,
 				&net.UDPAddr{IP: net.ParseIP(ip)},
 			)
@@ -123,7 +122,7 @@ func Listen(ip, port string) (*Discovery, error) {
 
 	laddrs, err := getLocalIPs()
 	if err != nil {
-		log.Fatal(err)
+		return nil, err
 	}
 
 	go func() {

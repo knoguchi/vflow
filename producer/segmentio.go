@@ -140,7 +140,7 @@ func (k *KafkaSegmentio) setup(configFile string, logger *log.Logger) error {
 		k.config.run.CompressionCodec = snappy.NewCompressionCodec()
 	}
 
-	return err
+	return nil
 }
 
 func (k *KafkaSegmentio) inputMsg(topic string, mCh chan []byte, ec *uint64) {
@@ -263,8 +263,15 @@ func (k *KafkaSegmentio) loadEnv(prefix string) {
 		case reflect.String:
 			f.SetString(val)
 		case reflect.Slice:
+			// Semicolon-separated list; empty entries are dropped.
+			var elems []string
 			for _, elm := range strings.Split(val, ";") {
-				f.Index(0).SetString(elm)
+				if elm != "" {
+					elems = append(elems, elm)
+				}
+			}
+			if f.Type().Elem().Kind() == reflect.String {
+				f.Set(reflect.ValueOf(elems).Convert(f.Type()))
 			}
 		case reflect.Bool:
 			valBool, err := strconv.ParseBool(val)

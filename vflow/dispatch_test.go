@@ -130,11 +130,8 @@ func TestMirrorSFlowIPv6Frame(t *testing.T) {
 	}
 }
 
-// KNOWN GAP: mirror.UDP.SetChecksum is a TODO, so IPv6 mirror frames carry a
-// zero UDP checksum, which IPv6 does not allow.
-func TestMirrorSFlowIPv6ChecksumKnownGap(t *testing.T) {
-	t.Skip("known gap: mirror.UDP.SetChecksum is not implemented")
-
+// IPv6 does not allow a zero UDP checksum; mirrored frames must carry one.
+func TestMirrorSFlowIPv6ChecksumIsSet(t *testing.T) {
 	sent := make(chan []byte, 1)
 	useFakeSender(t, fakeSender{sent: sent, err: errSendStop})
 

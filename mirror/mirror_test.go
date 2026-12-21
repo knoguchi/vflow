@@ -137,11 +137,7 @@ func TestSetLen(t *testing.T) {
 }
 
 func TestIPv6SetLen(t *testing.T) {
-	// Known defect: IPv6.SetLen stores IPv6HLen+n, but RFC 8200 defines the
-	// payload length as the bytes after the 40-byte header, i.e. n. The
-	// assertion below states the RFC value; it is skipped until SetLen is fixed.
-	t.Skip("known bug: IPv6.SetLen adds the header length to PayloadLength (RFC 8200 expects n)")
-
+	// RFC 8200: the payload length is the bytes after the 40-byte header.
 	ip := NewIPv6HeaderTpl(UDPProto)
 	b := ip.Marshal()
 	ip.SetLen(b, 15)
@@ -245,11 +241,50 @@ func TestUDPSetLen(t *testing.T) {
 	}
 }
 
-func TestUDPSetChecksumNoPanic(t *testing.T) {
-	u := &UDP{SrcPort: 1, DstPort: 2}
-	u.SetChecksum()
-	if u.Checksum != 0 {
-		t.Errorf("SetChecksum is a stub; expected Checksum unchanged, got %d", u.Checksum)
+// onesComplementSum folds b (with an optional pseudo-header prefix) as RFC 1071 does.
+func onesComplementSum(parts ...[]byte) uint16 {
+	var sum uint32
+	for _, b := range parts {
+		for i := 0; i+1 < len(b); i += 2 {
+			sum += uint32(b[i])<<8 | uint32(b[i+1])
+		}
+		if len(b)%2 == 1 {
+			sum += uint32(b[len(b)-1]) << 8
+		}
+	}
+	for sum>>16 != 0 {
+		sum = (sum & 0xffff) + (sum >> 16)
+	}
+	return uint16(sum)
+}
+
+// A correct UDP checksum makes the one's-complement sum over the pseudo-header
+// and segment (checksum included) equal 0xffff.
+func TestUDPSetChecksumVerifies(t *testing.T) {
+	src := net.ParseIP("2001:db8::1")
+	dst := net.ParseIP("2001:db8::2")
+	segment := append(make([]byte, UDPHLen), []byte("odd-length-payload!")...)
+	binary.BigEndian.PutUint16(segment[0:], 5000)
+	binary.BigEndian.PutUint16(segment[2:], 6343)
+	binary.BigEndian.PutUint16(segment[4:], uint16(len(segment)))
+
+	u := &UDP{SrcPort: 5000, DstPort: 6343}
+	u.SetChecksum(src, dst, segment)
+
+	pseudo := make([]byte, 40)
+	copy(pseudo[0:16], src.To16())
+	copy(pseudo[16:32], dst.To16())
+	binary.BigEndian.PutUint32(pseudo[32:], uint32(len(segment)))
+	pseudo[39] = UDPProto
+
+	if got := onesComplementSum(pseudo, segment); got != 0xffff {
+		t.Errorf("checksum does not verify: folded sum = %#x, want 0xffff", got)
+	}
+	if u.Checksum == 0 {
+		t.Error("Checksum field is zero")
+	}
+	if binary.BigEndian.Uint16(segment[6:]) != uint16(u.Checksum) {
+		t.Error("segment checksum and Checksum field differ")
 	}
 }
 

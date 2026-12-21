@@ -62,3 +62,11 @@ func TestShutdownClosesChannel(t *testing.T) {
 func typeName(v interface{}) string {
 	return fmt.Sprintf("%T", v)
 }
+
+func TestRunUnknownNameReturnsError(t *testing.T) {
+	p := NewProducer("no-such-mq")
+	p.Chan = make(chan []byte)
+	if err := p.Run(); err != errUnknownMQ {
+		t.Errorf("Run() error = %v, want errUnknownMQ", err)
+	}
+}

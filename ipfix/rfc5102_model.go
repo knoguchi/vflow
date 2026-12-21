@@ -638,8 +638,8 @@ func LoadExtElements(cfgPath string) error {
 		return err
 	}
 
-	InfoModel = make(map[ElementKey]InfoElementEntry)
-
+	// Add to the built-in model rather than replacing it; a file entry for an
+	// existing key overrides that element.
 	for PEN, elements := range ipfixElements {
 		for elementID, prop := range elements {
 			if len(prop) > 1 {

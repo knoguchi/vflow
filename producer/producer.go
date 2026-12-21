@@ -23,6 +23,7 @@
 package producer
 
 import (
+	"errors"
 	"log"
 	"sync"
 )
@@ -38,6 +39,9 @@ type Producer struct {
 
 	Logger *log.Logger
 }
+
+// errUnknownMQ is returned by Run when the mqueue name was not recognized.
+var errUnknownMQ = errors.New("unknown message queue name")
 
 // MQueue represents messaging queue methods
 type MQueue interface {
@@ -67,6 +71,11 @@ func (p *Producer) Run() error {
 		wg  sync.WaitGroup
 		err error
 	)
+
+	// NewProducer leaves MQ nil for an unrecognized mqueue name.
+	if p.MQ == nil {
+		return errUnknownMQ
+	}
 
 	err = p.MQ.setup(p.MQConfigFile, p.Logger)
 	if err != nil {

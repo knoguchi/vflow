@@ -123,7 +123,7 @@ func TestCombineErrors(t *testing.T) {
 		t.Errorf("no errors: got %v, want nil", err)
 	}
 
-	one := combineErrors(nonfatalError(errString("a")))
+	one := combineErrors(nonfatalError{errString("a")})
 	if one == nil || one.Error() != "a" {
 		t.Errorf("single error: got %v, want a", one)
 	}

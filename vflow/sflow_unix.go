@@ -119,14 +119,14 @@ func mirrorSFlow(dst net.IP, port int, ch chan SFUDPMsg) error {
 		ip.SetLen(ipHdr, pLen+mirror.UDPHLen)
 
 		udp.SetLen(udpHdr, pLen)
-		// IPv6 checksum mandatory
-		if !ipv4 {
-			udp.SetChecksum()
-		}
 
 		copy(packet[0:ipHLen], ipHdr)
 		copy(packet[ipHLen:ipHLen+8], udpHdr)
 		copy(packet[ipHLen+8:], msg.body)
+		// IPv6 checksum mandatory; it covers the payload, so compute it after the copy
+		if !ipv4 {
+			udp.SetChecksum(msg.raddr.IP, dst, packet[ipHLen:ipHLen+8+pLen])
+		}
 
 		sFlowBuffer.Put(msg.body[:opts.SFlowUDPSize])
 

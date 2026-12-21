@@ -23,6 +23,7 @@
 package store
 
 import (
+	"bytes"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -65,6 +66,9 @@ func (t TSDB) Netflow(hostname string) error {
 	}
 
 	delta := flow.Timestamp - lastFlow.Timestamp
+	if err := checkInterval(delta); err != nil {
+		return err
+	}
 
 	metrics := [][]string{
 		{"ipfix", "udp.rate"},
@@ -164,16 +168,28 @@ func (t TSDB) put(dps []TSDBDataPoint) error {
 
 	api := fmt.Sprintf("%s/api/put", t.API)
 	client := NewHTTP()
-	b, err = client.Post(api, "application/json", string(b))
+	status, b, err := client.Post(api, "application/json", string(b))
 	if err != nil {
 		return err
 	}
 
+	// OpenTSDB answers a plain write with an empty body; only a non-empty body carries details.
 	resp := TSDBResp{}
-	json.Unmarshal(b, &resp)
+	if len(bytes.TrimSpace(b)) > 0 {
+		if err := json.Unmarshal(b, &resp); err != nil {
+			if !isSuccess(status) {
+				return fmt.Errorf("TSDB HTTP %d: %s", status, string(b))
+			}
+			return fmt.Errorf("TSDB response: %w", err)
+		}
+	}
 
 	if resp.Failed > 0 {
 		return errors.New("TSDB error")
+	}
+
+	if !isSuccess(status) {
+		return fmt.Errorf("TSDB HTTP %d: %s", status, string(b))
 	}
 
 	return nil

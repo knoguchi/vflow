@@ -103,10 +103,11 @@ func TestDecodeFlowSampleRecords(t *testing.T) {
 	if !ok {
 		t.Fatalf("ExtSwitch = %T, want *ExtSwitchData", fs.Records["ExtSwitch"])
 	}
-	// Priorities are not asserted: ExtSwitchData.unmarshal re-reads
-	// SrcPriority in place of DstPriority, so those values are unreliable.
 	if es.SrcVlan != 100 || es.DstVlan != 200 {
 		t.Errorf("ExtSwitch = %+v, want SrcVlan 100, DstVlan 200", *es)
+	}
+	if es.SrcPriority != 3 || es.DstPriority != 5 {
+		t.Errorf("ExtSwitch priorities = %d/%d, want 3/5", es.SrcPriority, es.DstPriority)
 	}
 
 	er, ok := fs.Records["ExtRouter"].(*ExtRouterData)
@@ -237,5 +238,16 @@ func TestDecodeFlowSampleErrors(t *testing.T) {
 				t.Errorf("partial sample returned = %v, want %v", fs != nil, tt.wantPartial)
 			}
 		})
+	}
+}
+
+// A router record shorter than its fixed 8-byte tail must be rejected, not
+// turned into a huge allocation by an unsigned length underflow.
+func TestExtRouterShortLengthReturnsError(t *testing.T) {
+	for _, l := range []uint32{0, 4, 7} {
+		er := new(ExtRouterData)
+		if err := er.unmarshal(bytes.NewReader(make([]byte, 8)), l); err == nil {
+			t.Errorf("length %d: want error, got nil", l)
+		}
 	}
 }

@@ -140,9 +140,12 @@ func TestClientGetUnreachable(t *testing.T) {
 func TestClientPostReturnsBody(t *testing.T) {
 	srv, reqs := fakeSink(t, http.StatusOK, "pong")
 
-	b, err := NewHTTP().Post(srv.URL+"/x", "text/plain", "payload")
+	status, b, err := NewHTTP().Post(srv.URL+"/x", "text/plain", "payload")
 	if err != nil {
 		t.Fatal(err)
+	}
+	if status != http.StatusOK {
+		t.Errorf("status = %d, want 200", status)
 	}
 	if string(b) != "pong" {
 		t.Errorf("body = %q, want pong", b)
@@ -158,7 +161,7 @@ func TestClientPostUnreachable(t *testing.T) {
 	url := srv.URL
 	srv.Close()
 
-	if _, err := NewHTTP().Post(url, "text/plain", "x"); err == nil {
+	if _, _, err := NewHTTP().Post(url, "text/plain", "x"); err == nil {
 		t.Fatal("expected connection error")
 	}
 }

@@ -7,7 +7,7 @@ import (
 )
 
 func TestLoadExtElementsMissingFileKeepsModel(t *testing.T) {
-	saved := InfoModel
+	saved := copyModel(InfoModel)
 	defer func() { InfoModel = saved }()
 
 	if err := LoadExtElements(t.TempDir()); err != nil {
@@ -18,9 +18,19 @@ func TestLoadExtElementsMissingFileKeepsModel(t *testing.T) {
 	}
 }
 
+// copyModel returns a copy so tests can restore InfoModel without aliasing it.
+func copyModel(m map[ElementKey]InfoElementEntry) map[ElementKey]InfoElementEntry {
+	c := make(map[ElementKey]InfoElementEntry, len(m))
+	for k, v := range m {
+		c[k] = v
+	}
+	return c
+}
+
 func TestLoadExtElements(t *testing.T) {
-	saved := InfoModel
+	saved := copyModel(InfoModel)
 	defer func() { InfoModel = saved }()
+	builtin := len(InfoModel)
 
 	dir := t.TempDir()
 	content := `29305:
@@ -54,8 +64,9 @@ func TestLoadExtElements(t *testing.T) {
 	if _, ok := InfoModel[ElementKey{29305, 3}]; ok {
 		t.Error("entry with no type should be ignored")
 	}
-	if len(InfoModel) != 3 {
-		t.Errorf("InfoModel has %d entries, want 3", len(InfoModel))
+	// Two vendor entries are added; element 8 already existed and is overridden.
+	if got := len(InfoModel); got != builtin+2 {
+		t.Errorf("InfoModel has %d entries, want %d (built-in %d plus 2 vendor)", got, builtin+2, builtin)
 	}
 }
 

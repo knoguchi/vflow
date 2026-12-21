@@ -229,8 +229,15 @@ func (k *KafkaSarama) loadEnv(prefix string) {
 		case reflect.String:
 			f.SetString(val)
 		case reflect.Slice:
+			// Semicolon-separated list; empty entries are dropped.
+			var elems []string
 			for _, elm := range strings.Split(val, ";") {
-				f.Index(0).SetString(elm)
+				if elm != "" {
+					elems = append(elems, elm)
+				}
+			}
+			if f.Type().Elem().Kind() == reflect.String {
+				f.Set(reflect.ValueOf(elems).Convert(f.Type()))
 			}
 		case reflect.Bool:
 			valBool, err := strconv.ParseBool(val)
