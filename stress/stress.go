@@ -24,18 +24,22 @@ package main
 
 import (
 	"flag"
+	"fmt"
 	"log"
 	"net"
+	"net/http"
 	"sync"
 	"time"
 
 	"github.com/EdgeCast/vflow/stress/hammer"
+	"github.com/prometheus/client_golang/prometheus/promhttp"
 )
 
 var opts = struct {
 	vflowAddr      string
 	ipfixPort      int
 	sflowPort      int
+	prometheusPort int
 	ipfixTick      string
 	ipfixRateLimit int
 	sflowRateLimit int
@@ -43,6 +47,7 @@ var opts = struct {
 	"127.0.0.1",
 	4739,
 	6343,
+	8090,
 	"10s",
 	25000,
 	25000,
@@ -51,6 +56,7 @@ var opts = struct {
 func init() {
 	flag.IntVar(&opts.ipfixPort, "ipfix-port", opts.ipfixPort, "ipfix port number")
 	flag.IntVar(&opts.sflowPort, "sflow-port", opts.sflowPort, "sflow port number")
+	flag.IntVar(&opts.prometheusPort, "prometheus-port", opts.prometheusPort, "prometheus metrics port number")
 	flag.StringVar(&opts.ipfixTick, "ipfix-interval", opts.ipfixTick, "ipfix template interval in seconds")
 	flag.IntVar(&opts.ipfixRateLimit, "ipfix-rate-limit", opts.ipfixRateLimit, "ipfix rate limit packets per second")
 	flag.IntVar(&opts.sflowRateLimit, "sflow-rate-limit", opts.sflowRateLimit, "sflow rate limit packets per second")
@@ -72,6 +78,11 @@ var (
 
 func main() {
 	flag.Parse()
+
+	http.Handle("/metrics", promhttp.Handler())
+	go func() {
+		log.Fatal(http.ListenAndServe(fmt.Sprintf(":%d", opts.prometheusPort), nil))
+	}()
 
 	if err := run(opts.vflowAddr); err != nil {
 		log.Fatal(err)
