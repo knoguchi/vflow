@@ -31,7 +31,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/EdgeCast/vflow/stress/hammer"
+	"github.com/knoguchi/vflow/stress/hammer"
 	"github.com/prometheus/client_golang/prometheus/promhttp"
 )
 

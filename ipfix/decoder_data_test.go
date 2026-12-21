@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/EdgeCast/vflow/reader"
+	"github.com/knoguchi/vflow/reader"
 )
 
 // be16 encodes values as big-endian uint16 words.

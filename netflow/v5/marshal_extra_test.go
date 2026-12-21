@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/EdgeCast/vflow/reader"
+	"github.com/knoguchi/vflow/reader"
 )
 
 func newTestReader(b []byte) *reader.Reader { return reader.NewReader(b) }

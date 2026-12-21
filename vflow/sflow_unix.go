@@ -26,7 +26,7 @@ package main
 import (
 	"net"
 
-	"github.com/EdgeCast/vflow/mirror"
+	"github.com/knoguchi/vflow/mirror"
 )
 
 // rawSender sends one prebuilt IP packet on a raw socket

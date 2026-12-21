@@ -1,4 +1,4 @@
-module github.com/EdgeCast/vflow
+module github.com/knoguchi/vflow
 
 go 1.26.0
 

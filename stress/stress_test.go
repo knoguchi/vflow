@@ -7,7 +7,7 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"github.com/EdgeCast/vflow/stress/hammer"
+	"github.com/knoguchi/vflow/stress/hammer"
 )
 
 // withOpts runs fn with a copy of the global options and restores them afterwards.

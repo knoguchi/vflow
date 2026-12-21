@@ -31,8 +31,8 @@ import (
 	"sync/atomic"
 	"time"
 
-	netflow9 "github.com/EdgeCast/vflow/netflow/v9"
-	"github.com/EdgeCast/vflow/producer"
+	netflow9 "github.com/knoguchi/vflow/netflow/v9"
+	"github.com/knoguchi/vflow/producer"
 )
 
 // NetflowV9 represents netflow v9 collector

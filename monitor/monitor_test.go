@@ -12,7 +12,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/EdgeCast/vflow/monitor/store"
+	"github.com/knoguchi/vflow/monitor/store"
 )
 
 type capture struct {

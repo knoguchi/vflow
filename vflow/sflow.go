@@ -32,8 +32,8 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/EdgeCast/vflow/producer"
-	"github.com/EdgeCast/vflow/sflow"
+	"github.com/knoguchi/vflow/producer"
+	"github.com/knoguchi/vflow/sflow"
 )
 
 // SFUDPMsg represents sFlow UDP message
