@@ -165,7 +165,7 @@ func TestDecodeCounterSampleHeader(t *testing.T) {
 	// source_id: type 0x02 (ifIndex) with index 0x0a0b0c
 	enc := new(xdrWriter).u32(0x1234).u8(0x02).u8(0x0a).u8(0x0b).u8(0x0c).u32(3).buf
 	cs := new(CounterSample)
-	if err := cs.unmarshal(bytes.NewReader(enc)); err != nil {
+	if err := cs.unmarshal(bytes.NewReader(enc), false); err != nil {
 		t.Fatal("unexpected error", err)
 	}
 	if cs.SequenceNo != 0x1234 {
@@ -181,7 +181,7 @@ func TestDecodeCounterSampleHeader(t *testing.T) {
 		t.Errorf("RecordsNo = %d, want 3", cs.RecordsNo)
 	}
 
-	if err := cs.unmarshal(bytes.NewReader(enc[:5])); err == nil {
+	if err := cs.unmarshal(bytes.NewReader(enc[:5]), false); err == nil {
 		t.Error("expected error on truncated counter sample header")
 	}
 }
@@ -210,7 +210,7 @@ func TestDecodeFlowCounter(t *testing.T) {
 		sfRecord(999, []byte{1, 2, 3, 4, 5, 6, 7, 8}), // unknown, skipped
 	)).buf
 
-	cs, err := decodeFlowCounter(bytes.NewReader(input))
+	cs, err := decodeFlowCounter(bytes.NewReader(input), false)
 	if err != nil {
 		t.Fatal("unexpected error", err)
 	}
@@ -260,7 +260,7 @@ func TestDecodeFlowCounterErrors(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			if _, err := decodeFlowCounter(bytes.NewReader(tt.input)); err == nil {
+			if _, err := decodeFlowCounter(bytes.NewReader(tt.input), false); err == nil {
 				t.Error("expected error")
 			}
 		})
@@ -276,7 +276,7 @@ func TestDecodeFlowCounterPartialRecordsReturned(t *testing.T) {
 		raw(sfRecord(SFGenericInterfaceCounters, xdrEncode(t, gen))).
 		u32(SFVLANCounters).u32(24).u32(1).buf
 
-	cs, err := decodeFlowCounter(bytes.NewReader(input))
+	cs, err := decodeFlowCounter(bytes.NewReader(input), false)
 	if err == nil {
 		t.Fatal("expected error for truncated vlan record")
 	}
