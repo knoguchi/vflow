@@ -3,7 +3,7 @@ set -e
 
 if [ "$1" = remove ] || [ "$1" = upgrade ]; then
     if [ -d /run/systemd/system ]; then
-        systemctl stop vflow.service || true
+        deb-systemd-invoke stop vflow.service || true
     fi
 fi
 

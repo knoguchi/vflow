@@ -4,6 +4,7 @@ LDFLAGS= -ldflags "-X main.version=${VERSION}"
 DEBPATH= scripts/dpkg
 RPMPATH= scripts/rpmbuild
 ARCH=`uname -m`
+DEB_ARCH=$(shell dpkg --print-architecture)
 
 default: test
 
@@ -40,22 +41,31 @@ build:
 	cd stress; CGO_ENABLED=0 go build
 
 dpkg: build
-	mkdir -p ${DEBPATH}/lib/systemd/system ${DEBPATH}/etc/logrotate.d
-	mkdir -p ${DEBPATH}/etc/vflow ${DEBPATH}/usr/share/doc/vflow
-	mkdir -p ${DEBPATH}/usr/bin ${DEBPATH}/var/lib/vflow
-	sed -i 's/%VERSION%/${VERSION}/' ${DEBPATH}/DEBIAN/control
+	rm -rf ${DEBPATH}/etc ${DEBPATH}/lib ${DEBPATH}/usr ${DEBPATH}/var
+	mkdir -p ${DEBPATH}/usr/bin ${DEBPATH}/usr/lib/systemd/system
+	mkdir -p ${DEBPATH}/usr/share/doc/vflow ${DEBPATH}/usr/share/lintian/overrides ${DEBPATH}/usr/share/man/man1
+	mkdir -p ${DEBPATH}/etc/vflow ${DEBPATH}/etc/logrotate.d ${DEBPATH}/var/lib/vflow
 	cp vflow/vflow ${DEBPATH}/usr/bin/
 	cp stress/stress ${DEBPATH}/usr/bin/vflow_stress
-	cp scripts/vflow.service ${DEBPATH}/lib/systemd/system/vflow.service
+	strip --strip-unneeded ${DEBPATH}/usr/bin/vflow ${DEBPATH}/usr/bin/vflow_stress
+	cp scripts/vflow.service ${DEBPATH}/usr/lib/systemd/system/vflow.service
 	cp scripts/vflow.logrotate ${DEBPATH}/etc/logrotate.d/vflow
 	cp scripts/vflow.conf ${DEBPATH}/etc/vflow/vflow.conf
 	cp scripts/kafka.conf ${DEBPATH}/etc/vflow/mq.conf
 	cp scripts/ipfix.elements ${DEBPATH}/etc/vflow/
-	cp ${DEBPATH}/DEBIAN/copyright ${DEBPATH}/usr/share/doc/vflow/
-	cp LICENSE ${DEBPATH}/usr/share/doc/vflow/license
-	dpkg-deb --root-owner-group -b ${DEBPATH}
-	mv ${DEBPATH}.deb scripts/vflow-${VERSION}-${ARCH}.deb
-	sed -i 's/${VERSION}/%VERSION%/' ${DEBPATH}/DEBIAN/control
+	gzip -9n -c scripts/vflow.1 > ${DEBPATH}/usr/share/man/man1/vflow.1.gz
+	gzip -9n -c scripts/vflow_stress.1 > ${DEBPATH}/usr/share/man/man1/vflow_stress.1.gz
+	cp scripts/copyright ${DEBPATH}/usr/share/doc/vflow/copyright
+	gzip -9n -c scripts/changelog > ${DEBPATH}/usr/share/doc/vflow/changelog.gz
+	cp scripts/vflow.lintian ${DEBPATH}/usr/share/lintian/overrides/vflow
+	cp LICENSE ${DEBPATH}/usr/share/doc/vflow/
+	find ${DEBPATH} -path ${DEBPATH}/DEBIAN -prune -o -type d -exec chmod 0755 {} +
+	find ${DEBPATH} -path ${DEBPATH}/DEBIAN -prune -o -type f -exec chmod 0644 {} +
+	chmod 0755 ${DEBPATH}/usr/bin/vflow ${DEBPATH}/usr/bin/vflow_stress
+	chmod 0755 ${DEBPATH}/DEBIAN/postinst ${DEBPATH}/DEBIAN/prerm ${DEBPATH}/DEBIAN/postrm
+	sed -i 's/%VERSION%/${VERSION}/; s/%ARCH%/${DEB_ARCH}/' ${DEBPATH}/DEBIAN/control
+	dpkg-deb --root-owner-group -b ${DEBPATH} scripts/vflow-${VERSION}-${DEB_ARCH}.deb
+	sed -i 's/${VERSION}/%VERSION%/; s/${DEB_ARCH}/%ARCH%/' ${DEBPATH}/DEBIAN/control
 
 rpm: build
 	sed -i 's/%VERSION%/${VERSION}/' ${RPMPATH}/SPECS/vflow.spec
