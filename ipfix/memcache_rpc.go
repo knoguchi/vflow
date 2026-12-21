@@ -56,8 +56,8 @@ type RPCConfig struct {
 
 // RPCRequest represents RPC request
 type RPCRequest struct {
-	ID uint16
-	IP net.IP
+	ID    uint16
+	IP    net.IP
 	SrcID uint32
 }
 

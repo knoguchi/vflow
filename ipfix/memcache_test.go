@@ -92,18 +92,18 @@ func TestMemCache_keyWithDifferentDomainIDs(t *testing.T) {
 	v, ok := mCache.retrieve(tpl.TemplateID, ip, 513)
 
 	if !ok {
-	    t.Error("expected mCache retrieve status true, got", ok)
+		t.Error("expected mCache retrieve status true, got", ok)
 	}
 	if v.FieldCount != 19 {
-	    t.Error("expected template id#:310 with Field count#:19, got", v.TemplateID, v.FieldCount)
+		t.Error("expected template id#:310 with Field count#:19, got", v.TemplateID, v.FieldCount)
 	}
 
 	v, ok = mCache.retrieve(tpl.TemplateID, ip, 514)
 
 	if !ok {
-	    t.Error("expected mCache retrieve status true, got", ok)
+		t.Error("expected mCache retrieve status true, got", ok)
 	}
 	if v.FieldCount != 21 {
-	    t.Error("expected template id#:310 with Field count#:21, got", v.TemplateID, v.FieldCount)
+		t.Error("expected template id#:310 with Field count#:21, got", v.TemplateID, v.FieldCount)
 	}
 }
