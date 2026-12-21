@@ -133,9 +133,12 @@ func (i *IPFIX) sendData() {
 		packets  = i.genPackets(dataType)
 	)
 
-	if i.RateLimit > 0 {
-		throttle = time.Tick(time.Duration(1e6/(i.RateLimit)) * time.Microsecond)
+	// Without a positive rate there is nothing to pace the sends, and a nil
+	// throttle channel would block forever, so send nothing.
+	if i.RateLimit <= 0 {
+		return
 	}
+	throttle = time.Tick(time.Duration(1e6/(i.RateLimit)) * time.Microsecond)
 
 	for {
 		for j := range packets {
@@ -306,9 +309,12 @@ func (s *SFlow) sendData() {
 		packets  = s.genPackets()
 	)
 
-	if s.RateLimit > 0 {
-		throttle = time.Tick(time.Duration(1e6/(s.RateLimit)) * time.Microsecond)
+	// Without a positive rate there is nothing to pace the sends, and a nil
+	// throttle channel would block forever, so send nothing.
+	if s.RateLimit <= 0 {
+		return
 	}
+	throttle = time.Tick(time.Duration(1e6/(s.RateLimit)) * time.Microsecond)
 
 	for {
 		for j := range packets {
