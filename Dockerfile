@@ -1,5 +1,5 @@
 # build vFlow in the first stage
-FROM golang:1.24 as builder
+FROM golang:1.26 AS builder
 WORKDIR /go/src/
 
 RUN mkdir -p github.com/knoguchi/vflow
