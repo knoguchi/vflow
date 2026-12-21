@@ -157,7 +157,7 @@ func TestSFDecodeBranches(t *testing.T) {
 		},
 		{
 			name:         "unknown sample type is skipped",
-			data:         sflowDatagram(5, 1, sfRecord(3, make([]byte, 8)), counter),
+			data:         sflowDatagram(5, 1, sfRecord(99, make([]byte, 8)), counter),
 			wantCounters: 1,
 			wantDatagram: true,
 		},

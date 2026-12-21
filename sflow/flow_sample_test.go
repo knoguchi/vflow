@@ -43,7 +43,7 @@ func ethernetIPv4UDPFrame() []byte {
 func TestDecodeFlowSampleFields(t *testing.T) {
 	body := flowSampleBody(0)
 	fs := new(FlowSample)
-	if err := fs.unmarshal(bytes.NewReader(body)); err != nil {
+	if err := fs.unmarshal(bytes.NewReader(body), false); err != nil {
 		t.Fatal("unexpected error", err)
 	}
 
@@ -72,7 +72,7 @@ func TestDecodeFlowSampleFields(t *testing.T) {
 		t.Errorf("RecordsNo = %d, want 0", fs.RecordsNo)
 	}
 
-	if err := fs.unmarshal(bytes.NewReader(body[:20])); err == nil {
+	if err := fs.unmarshal(bytes.NewReader(body[:20]), false); err == nil {
 		t.Error("expected error on truncated flow sample header")
 	}
 }
@@ -88,7 +88,7 @@ func TestDecodeFlowSampleRecords(t *testing.T) {
 		sfRecord(2000, unknown),
 	)
 
-	fs, err := decodeFlowSample(bytes.NewReader(input))
+	fs, err := decodeFlowSample(bytes.NewReader(input), false)
 	if err != nil {
 		t.Fatal("unexpected error", err)
 	}
@@ -128,7 +128,7 @@ func TestDecodeFlowSampleRawHeader(t *testing.T) {
 	raw := new(xdrWriter).u32(1).u32(1514).u32(0).u32(uint32(len(frame))).raw(frame).raw([]byte{0, 0}).buf
 	input := flowSampleBody(1, sfRecord(SFDataRawHeader, raw))
 
-	fs, err := decodeFlowSample(bytes.NewReader(input))
+	fs, err := decodeFlowSample(bytes.NewReader(input), false)
 	if err != nil {
 		t.Fatal("unexpected error", err)
 	}
@@ -163,7 +163,7 @@ func TestDecodeFlowSampleExtRouterIPv6(t *testing.T) {
 	router6 := new(xdrWriter).u32(2).raw(addr).u32(64).u32(48).buf
 	input := flowSampleBody(1, sfRecord(SFDataExtRouter, router6))
 
-	fs, err := decodeFlowSample(bytes.NewReader(input))
+	fs, err := decodeFlowSample(bytes.NewReader(input), false)
 	if err != nil {
 		t.Fatal("unexpected error", err)
 	}
@@ -224,7 +224,7 @@ func TestDecodeFlowSampleErrors(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			fs, err := decodeFlowSample(bytes.NewReader(tt.input))
+			fs, err := decodeFlowSample(bytes.NewReader(tt.input), false)
 			if err == nil {
 				t.Fatal("expected error")
 			}

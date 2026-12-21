@@ -38,7 +38,7 @@ const (
 	DataCounterSample = 2
 
 	// DataFlowSampleExpanded defines packet flow sampling with 32 bit index
-	DataFlowSampleExpanded    = 3
+	DataFlowSampleExpanded = 3
 
 	// DataCounterSample defines counter sampling with 32 bit index
 	DataCounterSampleExpanded = 4
