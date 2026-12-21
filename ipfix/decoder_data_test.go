@@ -67,7 +67,7 @@ func TestDecodeDataFixedFields(t *testing.T) {
 	)
 
 	mCache := GetCache("")
-	m, err := NewDecoder(testIP, msg).Decode(mCache)
+	m, err := NewDecoder(testIP, msg, false).Decode(mCache)
 	if err != nil {
 		t.Fatal("unexpected error:", err)
 	}
@@ -104,7 +104,7 @@ func TestDecodeDataVariableLength(t *testing.T) {
 		),
 	)
 
-	m, err := NewDecoder(testIP, msg).Decode(GetCache(""))
+	m, err := NewDecoder(testIP, msg, false).Decode(GetCache(""))
 	if err != nil {
 		t.Fatal("unexpected error:", err)
 	}
@@ -133,7 +133,7 @@ func TestDecodeDataOptionsTemplate(t *testing.T) {
 	)
 
 	mCache := GetCache("")
-	m, err := NewDecoder(testIP, msg).Decode(mCache)
+	m, err := NewDecoder(testIP, msg, false).Decode(mCache)
 	if err != nil {
 		t.Fatal("unexpected error:", err)
 	}
@@ -174,7 +174,7 @@ func TestDecodeDataEnterpriseElement(t *testing.T) {
 		),
 	)
 
-	m, err := NewDecoder(testIP, msg).Decode(GetCache(""))
+	m, err := NewDecoder(testIP, msg, false).Decode(GetCache(""))
 	if err != nil {
 		t.Fatal("unexpected error:", err)
 	}
@@ -199,7 +199,7 @@ func TestDecodeDataUnknownElement(t *testing.T) {
 		ipfixSet(301, []byte{1, 2, 3, 4}, []byte{5, 6, 7, 8}),
 	)
 
-	m, err := NewDecoder(testIP, msg).Decode(GetCache(""))
+	m, err := NewDecoder(testIP, msg, false).Decode(GetCache(""))
 	if m == nil {
 		t.Fatal("expected partial message on non-fatal error")
 	}
@@ -217,7 +217,7 @@ func TestDecodeDataUnknownScopeElement(t *testing.T) {
 		ipfixSet(302, []byte{0, 0, 0, 1}, []byte{0, 0, 0, 2}),
 	)
 
-	_, err := NewDecoder(testIP, msg).Decode(GetCache(""))
+	_, err := NewDecoder(testIP, msg, false).Decode(GetCache(""))
 	if err == nil || !strings.Contains(err.Error(), "IPFIX element key (9998) not exist (scope)") {
 		t.Errorf("unexpected error: %v", err)
 	}
@@ -229,7 +229,7 @@ func TestDecodeDataEmptyTemplateIsFatal(t *testing.T) {
 		ipfixSet(303, []byte{1, 2, 3, 4}, []byte{5, 6, 7, 8}),
 	)
 
-	m, err := NewDecoder(testIP, msg).Decode(GetCache(""))
+	m, err := NewDecoder(testIP, msg, false).Decode(GetCache(""))
 	if m != nil {
 		t.Errorf("expected nil message on fatal error, got %+v", m)
 	}
@@ -244,7 +244,7 @@ func TestDecodeDataTruncatedRecordIsFatal(t *testing.T) {
 		ipfixSet(304, []byte{10, 0, 0, 1, 10, 0}),
 	)
 
-	m, err := NewDecoder(testIP, msg).Decode(GetCache(""))
+	m, err := NewDecoder(testIP, msg, false).Decode(GetCache(""))
 	if err == nil {
 		t.Fatal("expected error for truncated data record")
 	}
@@ -257,7 +257,7 @@ func TestDecodeInvalidVersion(t *testing.T) {
 	msg := ipfixMsg()
 	binary.BigEndian.PutUint16(msg[0:], 9)
 
-	if _, err := NewDecoder(testIP, msg).Decode(GetCache("")); err == nil ||
+	if _, err := NewDecoder(testIP, msg, false).Decode(GetCache("")); err == nil ||
 		err.Error() != "invalid ipfix version (9)" {
 		t.Errorf("unexpected error: %v", err)
 	}
@@ -266,7 +266,7 @@ func TestDecodeInvalidVersion(t *testing.T) {
 func TestDecodeInvalidSetID(t *testing.T) {
 	msg := ipfixMsg(ipfixSet(0, []byte{0, 0, 0, 0}, []byte{0, 0, 0, 0}))
 
-	if _, err := NewDecoder(testIP, msg).Decode(GetCache("")); err == nil ||
+	if _, err := NewDecoder(testIP, msg, false).Decode(GetCache("")); err == nil ||
 		err.Error() != "failed to decodeSet / invalid setID" {
 		t.Errorf("unexpected error: %v", err)
 	}
@@ -275,7 +275,7 @@ func TestDecodeInvalidSetID(t *testing.T) {
 func TestDecodeReservedSetIsSkipped(t *testing.T) {
 	msg := ipfixMsg(ipfixSet(10, []byte{1, 2, 3, 4, 5, 6}))
 
-	m, err := NewDecoder(testIP, msg).Decode(GetCache(""))
+	m, err := NewDecoder(testIP, msg, false).Decode(GetCache(""))
 	if err != nil {
 		t.Fatal("unexpected error:", err)
 	}
@@ -288,25 +288,24 @@ func TestGetDataLength(t *testing.T) {
 	tests := []struct {
 		name    string
 		length  uint16
-		typ     FieldType
 		in      []byte
 		want    uint16
 		wantErr bool
 		wantLen int // bytes left unread after the call
 	}{
-		{"fixed length ignores data", 4, Uint32, []byte{9, 9, 9, 9}, 4, false, 4},
-		{"variable string 1-byte prefix", 65535, String, []byte{5, 'x'}, 5, false, 1},
-		{"variable octets 1-byte prefix", 65535, OctetArray, []byte{0}, 0, false, 0},
-		{"variable string 2-byte prefix", 65535, String, []byte{255, 0x01, 0x00}, 256, false, 0},
-		{"variable uint is not prefixed", 65535, Uint32, []byte{1}, 65535, false, 1},
-		{"variable string missing prefix", 65535, String, []byte{}, 0, true, 0},
-		{"variable string truncated 2-byte prefix", 65535, String, []byte{255, 0x01}, 0, true, 0},
+		{"fixed length ignores data", 4, []byte{9, 9, 9, 9}, 4, false, 4},
+		{"variable 1-byte prefix", 65535, []byte{5, 'x'}, 5, false, 1},
+		{"variable octets 1-byte prefix", 65535, []byte{0}, 0, false, 0},
+		{"variable 2-byte prefix", 65535, []byte{255, 0x01, 0x00}, 256, false, 0},
+		{"variable uint is prefixed too", 65535, []byte{1, 0xaa}, 1, false, 1},
+		{"variable missing prefix", 65535, []byte{}, 0, true, 0},
+		{"variable truncated 2-byte prefix", 65535, []byte{255, 0x01}, 0, true, 0},
 	}
 
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
 			d := &Decoder{raddr: testIP, reader: reader.NewReader(tc.in)}
-			got, err := d.getDataLength(tc.length, tc.typ)
+			got, err := d.getDataLength(tc.length)
 			if (err != nil) != tc.wantErr {
 				t.Fatalf("getDataLength error = %v, wantErr %v", err, tc.wantErr)
 			}

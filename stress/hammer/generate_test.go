@@ -154,7 +154,7 @@ func TestIPFIXGeneratedDataDecodesWithRealDecoder(t *testing.T) {
 
 	for _, p := range g.genPackets(templateType) {
 		ipPayload := p.payload[mirror.IPv4HLen+mirror.UDPHLen : p.length]
-		if _, err := ipfix.NewDecoder(src, ipPayload).Decode(mem); err != nil {
+		if _, err := ipfix.NewDecoder(src, ipPayload, false).Decode(mem); err != nil {
 			t.Fatal("decoding template packet:", err)
 		}
 	}
@@ -162,7 +162,7 @@ func TestIPFIXGeneratedDataDecodesWithRealDecoder(t *testing.T) {
 	var flows int
 	for _, p := range g.genPackets(dataType) {
 		ipPayload := p.payload[mirror.IPv4HLen+mirror.UDPHLen : p.length]
-		msg, err := ipfix.NewDecoder(src, ipPayload).Decode(mem)
+		msg, err := ipfix.NewDecoder(src, ipPayload, false).Decode(mem)
 		if err != nil {
 			t.Fatal("decoding data packet:", err)
 		}
