@@ -28,7 +28,7 @@ func hasMulticastIfs() bool {
 
 func TestIRPCGet(t *testing.T) {
 	cache := GetCache("")
-	cache.insert(300, testIP, TemplateRecord{TemplateID: 300, FieldCount: 4})
+	cache.insert(300, testIP, TemplateRecord{TemplateID: 300, FieldCount: 4}, 0)
 	r := NewRPC(cache)
 
 	var resp TemplateRecord
@@ -47,7 +47,7 @@ func TestIRPCGet(t *testing.T) {
 
 func TestIRPCOverSocket(t *testing.T) {
 	cache := GetCache("")
-	cache.insert(301, testIP, TemplateRecord{TemplateID: 301, FieldCount: 2})
+	cache.insert(301, testIP, TemplateRecord{TemplateID: 301, FieldCount: 2}, 0)
 
 	srv := rpc.NewServer()
 	if err := srv.Register(NewRPC(cache)); err != nil {
@@ -92,7 +92,7 @@ func startRPCServer(t *testing.T) {
 	t.Helper()
 	rpc8085Once.Do(func() {
 		cache := GetCache("")
-		cache.insert(302, testIP, TemplateRecord{TemplateID: 302, FieldCount: 1})
+		cache.insert(302, testIP, TemplateRecord{TemplateID: 302, FieldCount: 1}, 0)
 
 		errCh := make(chan error, 1)
 		go func() { errCh <- RPCServer(cache, &RPCConfig{}) }()

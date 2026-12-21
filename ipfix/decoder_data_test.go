@@ -146,7 +146,7 @@ func TestDecodeDataOptionsTemplate(t *testing.T) {
 		t.Errorf("data sets = %#v, want %#v", m.DataSets, want)
 	}
 
-	tr, ok := mCache.retrieve(257, testIP)
+	tr, ok := mCache.retrieve(257, testIP, binary.BigEndian.Uint32(msg[12:16]))
 	if !ok {
 		t.Fatal("options template 257 was not cached")
 	}

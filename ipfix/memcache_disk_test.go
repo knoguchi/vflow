@@ -20,7 +20,7 @@ func TestDumpAndGetCacheRoundTrip(t *testing.T) {
 			{ElementID: 7, Length: 2},
 		},
 	}
-	m.insert(310, testIP, tr)
+	m.insert(310, testIP, tr, 0)
 
 	if err := m.Dump(path); err != nil {
 		t.Fatal("Dump failed:", err)
@@ -30,7 +30,7 @@ func TestDumpAndGetCacheRoundTrip(t *testing.T) {
 	if len(loaded) != shardNo {
 		t.Fatalf("loaded %d shards, want %d", len(loaded), shardNo)
 	}
-	got, ok := loaded.retrieve(310, testIP)
+	got, ok := loaded.retrieve(310, testIP, 0)
 	if !ok {
 		t.Fatal("template 310 missing after reload")
 	}
@@ -40,7 +40,7 @@ func TestDumpAndGetCacheRoundTrip(t *testing.T) {
 	if !reflect.DeepEqual(got.FieldSpecifiers, tr.FieldSpecifiers) {
 		t.Errorf("reloaded field specifiers = %+v, want %+v", got.FieldSpecifiers, tr.FieldSpecifiers)
 	}
-	if _, ok := loaded.retrieve(311, testIP); ok {
+	if _, ok := loaded.retrieve(311, testIP, 0); ok {
 		t.Error("unexpected template 311 after reload")
 	}
 }

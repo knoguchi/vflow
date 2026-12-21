@@ -60,7 +60,7 @@ func TestDumpThenGetCacheRestoresTemplates(t *testing.T) {
 	}
 
 	restored := GetCache(path)
-	tr, ok := restored.retrieve(256, raddr)
+	tr, ok := restored.retrieve(256, raddr, 0)
 	if !ok {
 		t.Fatal("template 256 missing after reload from disk")
 	}
@@ -115,12 +115,12 @@ func TestDumpToMissingDirectoryFails(t *testing.T) {
 func TestGetShardIsStableForSameKey(t *testing.T) {
 	m := GetCache("")
 	raddr := net.ParseIP("10.0.0.1")
-	s1, k1 := m.getShard(256, raddr)
-	s2, k2 := m.getShard(256, raddr)
+	s1, k1 := m.getShard(256, raddr, 0)
+	s2, k2 := m.getShard(256, raddr, 0)
 	if s1 != s2 || k1 != k2 {
 		t.Error("same (id, addr) must map to the same shard and key")
 	}
-	_, k3 := m.getShard(257, raddr)
+	_, k3 := m.getShard(257, raddr, 0)
 	if k1 == k3 {
 		t.Error("different template ids should produce different keys")
 	}
