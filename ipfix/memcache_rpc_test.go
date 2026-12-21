@@ -6,6 +6,7 @@ import (
 	"net"
 	"net/rpc"
 	"sort"
+	"strconv"
 	"strings"
 	"sync"
 	"testing"
@@ -94,8 +95,17 @@ func startRPCServer(t *testing.T) {
 		cache := GetCache("")
 		cache.insert(302, testIP, TemplateRecord{TemplateID: 302, FieldCount: 1}, 0)
 
+		// Use a free port: a fixed port can be held by another process.
+		l, err := net.Listen("tcp", "127.0.0.1:0")
+		if err != nil {
+			rpc8085Err = err
+			return
+		}
+		rpcTestPort = l.Addr().(*net.TCPAddr).Port
+		l.Close()
+
 		errCh := make(chan error, 1)
-		go func() { errCh <- RPCServer(cache, &RPCConfig{}) }()
+		go func() { errCh <- RPCServer(cache, &RPCConfig{Port: rpcTestPort}) }()
 
 		deadline := time.Now().Add(2 * time.Second)
 		for time.Now().Before(deadline) {
@@ -105,7 +115,7 @@ func startRPCServer(t *testing.T) {
 				return
 			default:
 			}
-			if c, err := net.DialTimeout("tcp", "127.0.0.1:8085", 50*time.Millisecond); err == nil {
+			if c, err := net.DialTimeout("tcp", rpcTestAddr(), 50*time.Millisecond); err == nil {
 				c.Close()
 				return
 			}
@@ -114,11 +124,15 @@ func startRPCServer(t *testing.T) {
 		rpc8085Err = errRPCNotReady
 	})
 	if rpc8085Err != nil {
-		t.Skipf("RPCServer could not listen on :8085: %v", rpc8085Err)
+		t.Skipf("RPCServer could not listen on a test port: %v", rpc8085Err)
 	}
 }
 
-var errRPCNotReady = errorString("RPC server did not accept connections on 127.0.0.1:8085")
+var errRPCNotReady = errorString("RPC server did not accept connections on the test port")
+
+var rpcTestPort int
+
+func rpcTestAddr() string { return net.JoinHostPort("127.0.0.1", strconv.Itoa(rpcTestPort)) }
 
 type errorString string
 
@@ -127,7 +141,7 @@ func (e errorString) Error() string { return string(e) }
 func TestRPCServerAndNewRPCClient(t *testing.T) {
 	startRPCServer(t)
 
-	c, err := NewRPCClient("127.0.0.1")
+	c, err := dialRPC(rpcTestAddr())
 	if err != nil {
 		t.Fatal("NewRPCClient failed:", err)
 	}
@@ -150,8 +164,8 @@ func TestRPCServerAndNewRPCClient(t *testing.T) {
 func TestRPCServerPortInUse(t *testing.T) {
 	startRPCServer(t)
 
-	if err := RPCServer(GetCache(""), &RPCConfig{}); err == nil {
-		t.Error("expected listen error while port 8085 is held")
+	if err := RPCServer(GetCache(""), &RPCConfig{Port: rpcTestPort}); err == nil {
+		t.Error("expected listen error while the test port is held")
 	}
 }
 

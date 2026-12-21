@@ -35,6 +35,9 @@ import (
 	"golang.org/x/net/ipv6"
 )
 
+// defaultRPCPort is the TCP port the IPFIX template RPC listens on
+const defaultRPCPort = 8085
+
 // IRPC represents IPFIX RPC
 type IRPC struct {
 	reqCount uint64
@@ -102,21 +105,33 @@ func (r *IRPC) Get(req RPCRequest, resp *TemplateRecord) error {
 
 // RPCServer runs the RPC server
 func RPCServer(mCache MemCache, config *RPCConfig) error {
-	rpc.Register(NewRPC(mCache))
-	l, err := net.Listen("tcp", ":8085")
+	// Use a dedicated server: rpc.Register on the default server is first-wins,
+	// so a second call would keep serving the first cache.
+	srv := rpc.NewServer()
+	if err := srv.Register(NewRPC(mCache)); err != nil {
+		return err
+	}
+	port := config.Port
+	if port == 0 {
+		port = defaultRPCPort
+	}
+	l, err := net.Listen("tcp", ":"+strconv.Itoa(port))
 	if err != nil {
 		return err
 	}
 
-	rpc.Accept(l)
+	srv.Accept(l)
 
 	return nil
 }
 
 // NewRPCClient initializes a new client connection
 func NewRPCClient(r string) (*RPCClient, error) {
-	raddr := net.JoinHostPort(r, "8085")
+	return dialRPC(net.JoinHostPort(r, strconv.Itoa(defaultRPCPort)))
+}
 
+// dialRPC connects to an RPC server at hostport
+func dialRPC(raddr string) (*RPCClient, error) {
 	conn, err := net.DialTimeout("tcp", raddr, 1*time.Second)
 	if err != nil {
 		return nil, err
