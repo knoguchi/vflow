@@ -18,6 +18,7 @@
 //: See the License for the specific language governing permissions and
 //: limitations under the License.
 //: ----------------------------------------------------------------------------
+//go:build !windows
 // +build !windows
 
 package main
@@ -27,7 +28,6 @@ import (
 
 	"github.com/EdgeCast/vflow/mirror"
 )
-
 
 // rawSender sends one prebuilt IP packet on a raw socket
 type rawSender interface {
