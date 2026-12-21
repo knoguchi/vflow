@@ -1,18 +1,19 @@
 Package: vflow
 Version: %VERSION%
-Architecture: amd64
-Source: vflow
+Architecture: %ARCH%
 Maintainer: Mehrdad Arshad Rad <arshad.rad@gmail.com>
 Section: net
 Priority: optional
-Homepage: https://github.com/EdgeCast/vflow
-Description: High-performance, scalable and reliable IPFIX, sFlow and Netflow collector
- Features:
+Homepage: https://github.com/knoguchi/vflow
+Description: IPFIX, sFlow and NetFlow collector
+ vFlow is a high-performance, scalable and reliable collector for IPFIX,
+ sFlow v5 and NetFlow v5/v9 flow records, written in Go.
  .
- IPFIX RFC7011 collector
- sFLow v5 raw header packet collector
- Netflow v9 (Beta)
- Decoding sFlow raw header L2/L3/L4
- Produce to Apache Kafka, NSQ
- Replicate IPFIX to 3rd party collector
- Supports IPv4 and IPv6
+ Features:
+  - IPFIX (RFC 7011) collector
+  - sFlow v5 raw header and counter collector
+  - NetFlow v5 and v9 collector
+  - Decoding of sFlow raw header L2/L3/L4
+  - Produce to Apache Kafka, NSQ and NATS
+  - Replicate IPFIX and sFlow to third-party collectors
+  - IPv4 and IPv6 support

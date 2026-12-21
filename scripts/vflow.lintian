@@ -1,0 +1,2 @@
+# Go binaries are statically linked by design.
+vflow: statically-linked-binary

@@ -1,0 +1,12 @@
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: vflow
+Upstream-Contact: Mehrdad Arshad Rad <arshad.rad@gmail.com>
+Source: https://github.com/EdgeCast/vflow
+
+Files: *
+Copyright: 2017 Verizon
+License: Apache-2.0
+
+License: Apache-2.0
+ On Debian systems, the complete text of the Apache License, Version 2.0
+ can be found in /usr/share/common-licenses/Apache-2.0.
