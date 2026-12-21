@@ -78,7 +78,7 @@ var (
 
 	// sflow udp payload pool
 	sFlowBuffer = &sync.Pool{
-		New: func() interface{} {
+		New: func() any {
 			return make([]byte, opts.SFlowUDPSize)
 		},
 	}
@@ -312,7 +312,7 @@ func (s *SFlow) dynWorkers() {
 		}
 
 		if nSeq > 15 {
-			for n = 0; n < 10; n++ {
+			for n = range 10 {
 				if len(s.pool) > s.workers {
 					atomic.AddInt32(&s.stats.Workers, -1)
 					wQuit := <-s.pool

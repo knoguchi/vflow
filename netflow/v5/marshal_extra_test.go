@@ -42,7 +42,7 @@ func TestV5DecodeMaxCount(t *testing.T) {
 
 func TestV5TruncatedHeaderReturnsError(t *testing.T) {
 	pkt := v5Packet(1)
-	for n := 0; n < 24; n++ {
+	for n := range 24 {
 		if _, err := NewDecoder(net.ParseIP("10.0.0.1"), pkt[:n]).Decode(); err == nil {
 			t.Errorf("header prefix of %d bytes: expected error", n)
 		}
@@ -104,7 +104,7 @@ func TestV5FlowRecordUnmarshalFields(t *testing.T) {
 
 func TestV5FlowRecordUnmarshalTruncatedEveryOffset(t *testing.T) {
 	full := make([]byte, 48)
-	for n := 0; n < 48; n++ {
+	for n := range 48 {
 		var fr FlowRecord
 		if err := fr.unmarshal(newTestReader(full[:n])); err == nil {
 			t.Errorf("record prefix %d bytes: expected error", n)

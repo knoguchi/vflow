@@ -239,7 +239,7 @@ func TestGetSampleInfo(t *testing.T) {
 
 	sizes := []uint32{232, 232, 232, 172, 232}
 
-	for i := 0; i < 5; i++ {
+	for i := range 5 {
 		sfTypeFormat, sfDataLength, err := d.getSampleInfo()
 		if err != nil {
 			t.Error("unexpected error", err)

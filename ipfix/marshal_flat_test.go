@@ -31,7 +31,7 @@ func TestEncodeDataSetFlat(t *testing.T) {
 	}
 
 	var parsed struct {
-		DataSets []map[string]interface{}
+		DataSets []map[string]any
 	}
 	if err := json.Unmarshal([]byte("{"+want+"}"), &parsed); err != nil {
 		t.Fatal("output is not valid JSON:", err)
@@ -67,7 +67,7 @@ func TestEncodeDataSetFlatUnknownType(t *testing.T) {
 func TestWriteValue(t *testing.T) {
 	tests := []struct {
 		name  string
-		value interface{}
+		value any
 		want  string
 	}{
 		{"uint", uint(7), "7"},

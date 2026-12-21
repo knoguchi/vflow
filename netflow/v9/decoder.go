@@ -82,7 +82,7 @@ type TemplateRecord struct {
 // DecodedField represents a decoded field
 type DecodedField struct {
 	ID    uint16
-	Value interface{}
+	Value any
 }
 
 // Decoder represents Netflow payload and remote address
@@ -348,7 +348,7 @@ func (d *Decoder) decodeData(tr TemplateRecord) ([]DecodedField, error) {
 			})
 		} else {
 			if !d.skipUnknownElements {
-				return nil, nonfatalError{fmt.Errorf("Netflow element key (%d) not exist (scope)",
+				return nil, nonfatalError{fmt.Errorf("netflow element key (%d) not exist (scope)",
 					tr.ScopeFieldSpecifiers[i].ElementID)}
 			}
 		}
@@ -373,7 +373,7 @@ func (d *Decoder) decodeData(tr TemplateRecord) ([]DecodedField, error) {
 			})
 		} else {
 			if !d.skipUnknownElements {
-				return nil, nonfatalError{fmt.Errorf("Netflow element key (%d) not exist",
+				return nil, nonfatalError{fmt.Errorf("netflow element key (%d) not exist",
 					tr.FieldSpecifiers[i].ElementID)}
 			}
 		}

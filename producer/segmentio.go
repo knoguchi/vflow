@@ -26,7 +26,6 @@ import (
 	"context"
 	"crypto/tls"
 	"crypto/x509"
-	"io/ioutil"
 	"log"
 	"net"
 	"os"
@@ -197,7 +196,7 @@ func (k *KafkaSegmentio) inputMsg(topic string, mCh chan []byte, ec *uint64) {
 }
 
 func (k *KafkaSegmentio) load(f string) error {
-	b, err := ioutil.ReadFile(f)
+	b, err := os.ReadFile(f)
 	if err != nil {
 		return err
 	}
@@ -219,7 +218,7 @@ func (k KafkaSegmentio) tlsConfig() *tls.Config {
 			k.logger.Fatal("Kafka TLS error: ", err)
 		}
 
-		caCert, err := ioutil.ReadFile(k.config.CAFile)
+		caCert, err := os.ReadFile(k.config.CAFile)
 		if err != nil {
 			k.logger.Fatal("Kafka TLS error: ", err)
 		}
@@ -265,7 +264,7 @@ func (k *KafkaSegmentio) loadEnv(prefix string) {
 		case reflect.Slice:
 			// Semicolon-separated list; empty entries are dropped.
 			var elems []string
-			for _, elm := range strings.Split(val, ";") {
+			for elm := range strings.SplitSeq(val, ";") {
 				if elm != "" {
 					elems = append(elems, elm)
 				}

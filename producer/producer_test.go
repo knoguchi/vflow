@@ -52,13 +52,11 @@ func TestProducerChan(t *testing.T) {
 	p := Producer{MQ: new(MQMock)}
 	p.Chan = ch
 
-	wg.Add(1)
-	go func() {
-		defer wg.Done()
+	wg.Go(func() {
 		if err := p.Run(); err != nil {
 			t.Error("unexpected error", err)
 		}
-	}()
+	})
 
 	ch <- []byte("test")
 	m := <-ch

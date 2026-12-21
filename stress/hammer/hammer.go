@@ -111,25 +111,19 @@ func (i *IPFIX) Run() {
 		}
 	}()
 
-	wg.Add(1)
-	go func() {
-		defer wg.Done()
+	wg.Go(func() {
 		i.sendTemplate()
-	}()
+	})
 
-	wg.Add(1)
-	go func() {
-		defer wg.Done()
+	wg.Go(func() {
 		i.sendTemplateOpt()
-	}()
+	})
 
 	time.Sleep(1 * time.Second)
 
-	wg.Add(1)
-	go func() {
-		defer wg.Done()
+	wg.Go(func() {
 		i.sendData()
-	}()
+	})
 
 	wg.Wait()
 }
@@ -278,11 +272,9 @@ func (s *SFlow) Run() {
 		}
 	}()
 
-	wg.Add(1)
-	go func() {
-		defer wg.Done()
+	wg.Go(func() {
 		s.sendData()
-	}()
+	})
 
 	wg.Wait()
 }
@@ -296,7 +288,7 @@ func (s *SFlow) genPackets() []Packet {
 	ip := mirror.NewIPv4HeaderTpl(mirror.UDPProto)
 	ipHdr := ip.Marshal()
 
-	for j := 0; j < len(sFlowDataSamples); j++ {
+	for j := range sFlowDataSamples {
 		for _, src := range s.srcs {
 			data := sFlowDataSamples[j]
 			payload := make([]byte, 1500)

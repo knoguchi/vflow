@@ -75,7 +75,7 @@ func decodeWith(t *testing.T, raddr net.IP, pkt []byte, mem MemCache) (*Message,
 	return NewDecoder(raddr, pkt, false).Decode(mem)
 }
 
-func fieldValue(t *testing.T, fields []DecodedField, id uint16) interface{} {
+func fieldValue(t *testing.T, fields []DecodedField, id uint16) any {
 	t.Helper()
 	for _, f := range fields {
 		if f.ID == id {

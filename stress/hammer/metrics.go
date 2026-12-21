@@ -24,6 +24,7 @@ var (
 	sflowMetrics     *MetricsSFlow
 )
 
+// NewMetricsIPFIX registers the IPFIX stress metrics once and returns them.
 func NewMetricsIPFIX() *MetricsIPFIX {
 	ipfixMetricsOnce.Do(func() { ipfixMetrics = newMetricsIPFIX() })
 	return ipfixMetrics
@@ -52,6 +53,7 @@ type MetricsSFlow struct {
 	sendData prometheus.Counter
 }
 
+// NewMetricsSFlow registers the sFlow stress metrics once and returns them.
 func NewMetricsSFlow() *MetricsSFlow {
 	sflowMetricsOnce.Do(func() { sflowMetrics = newMetricsSFlow() })
 	return sflowMetrics

@@ -23,7 +23,8 @@
 package producer
 
 import (
-	"io/ioutil"
+	"os"
+
 	"log"
 
 	"github.com/nats-io/nats.go"
@@ -89,7 +90,7 @@ func (n *NATS) inputMsg(topic string, mCh chan []byte, ec *uint64) {
 }
 
 func (n *NATS) load(f string) error {
-	b, err := ioutil.ReadFile(f)
+	b, err := os.ReadFile(f)
 	if err != nil {
 		return err
 	}

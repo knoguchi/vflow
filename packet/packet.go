@@ -33,8 +33,8 @@ const (
 // Packet represents layer 2,3,4 available info
 type Packet struct {
 	L2   Datalink
-	L3   interface{}
-	L4   interface{}
+	L3   any
+	L4   any
 	data []byte
 }
 

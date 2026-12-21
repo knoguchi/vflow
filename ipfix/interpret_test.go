@@ -12,7 +12,7 @@ func TestInterpret(t *testing.T) {
 		name string
 		typ  FieldType
 		in   []byte
-		want interface{}
+		want any
 	}{
 		{"boolean true", Boolean, []byte{1}, true},
 		{"boolean false", Boolean, []byte{0}, false},

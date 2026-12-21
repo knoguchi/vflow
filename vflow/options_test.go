@@ -54,7 +54,7 @@ func TestNewOptionsDefaults(t *testing.T) {
 	o := NewOptions()
 	checks := []struct {
 		name      string
-		got, want interface{}
+		got, want any
 	}{
 		{"PIDFile", o.PIDFile, "/var/run/vflow.pid"},
 		{"CPUCap", o.CPUCap, "100%"},

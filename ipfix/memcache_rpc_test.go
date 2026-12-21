@@ -5,6 +5,7 @@ import (
 	"log"
 	"net"
 	"net/rpc"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -322,10 +323,8 @@ func waitForServers(t *testing.T, d *Discovery, host string) {
 	time.Sleep(50 * time.Millisecond)
 	deadline := time.Now().Add(2 * time.Second)
 	for time.Now().Before(deadline) {
-		for _, s := range d.rpcServers() {
-			if s == host {
-				return
-			}
+		if slices.Contains(d.rpcServers(), host) {
+			return
 		}
 		time.Sleep(10 * time.Millisecond)
 	}

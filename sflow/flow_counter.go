@@ -232,7 +232,7 @@ func decodeGenericIntCounters(r io.Reader) (*GenericInterfaceCounters, error) {
 func (gic *GenericInterfaceCounters) unmarshal(r io.Reader) error {
 	var err error
 
-	fields := []interface{}{
+	fields := []any{
 		&gic.Index,
 		&gic.Type,
 		&gic.Speed,
@@ -275,7 +275,7 @@ func decodeEthIntCounters(r io.Reader) (*EthernetInterfaceCounters, error) {
 func (eic *EthernetInterfaceCounters) unmarshal(r io.Reader) error {
 	var err error
 
-	fields := []interface{}{
+	fields := []any{
 		&eic.AlignmentErrors,
 		&eic.FCSErrors,
 		&eic.SingleCollisionFrames,
@@ -312,7 +312,7 @@ func decodeTokenRingCounters(r io.Reader) (*TokenRingCounters, error) {
 func (tr *TokenRingCounters) unmarshal(r io.Reader) error {
 	var err error
 
-	fields := []interface{}{
+	fields := []any{
 		&tr.LineErrors,
 		&tr.BurstErrors,
 		&tr.ACErrors,
@@ -355,7 +355,7 @@ func decodeVGCounters(r io.Reader) (*VGCounters, error) {
 func (vg *VGCounters) unmarshal(r io.Reader) error {
 	var err error
 
-	fields := []interface{}{
+	fields := []any{
 		&vg.InHighPriorityFrames,
 		&vg.InHighPriorityOctets,
 		&vg.InNormPriorityFrames,
@@ -393,7 +393,7 @@ func decodeVlanCounters(r io.Reader) (*VlanCounters, error) {
 
 func (vc *VlanCounters) unmarshal(r io.Reader) error {
 	var err error
-	fields := []interface{}{
+	fields := []any{
 		&vc.ID,
 		&vc.Octets,
 		&vc.UnicastPackets,
@@ -423,7 +423,7 @@ func decodedProcessorCounters(r io.Reader) (*ProcessorCounters, error) {
 
 func (pc *ProcessorCounters) unmarshal(r io.Reader) error {
 	var err error
-	fields := []interface{}{
+	fields := []any{
 		&pc.CPU5s,
 		&pc.CPU1m,
 		&pc.CPU5m,

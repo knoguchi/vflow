@@ -25,7 +25,6 @@ package producer
 import (
 	"crypto/tls"
 	"crypto/x509"
-	"io/ioutil"
 	"log"
 	"os"
 	"reflect"
@@ -163,7 +162,7 @@ func (k *KafkaSarama) inputMsg(topic string, mCh chan []byte, ec *uint64) {
 }
 
 func (k *KafkaSarama) load(f string) error {
-	b, err := ioutil.ReadFile(f)
+	b, err := os.ReadFile(f)
 	if err != nil {
 		return err
 	}
@@ -185,7 +184,7 @@ func (k KafkaSarama) tlsConfig() *tls.Config {
 			k.logger.Fatal("kafka TLS load X509 key pair error: ", err)
 		}
 
-		caCert, err := ioutil.ReadFile(k.config.CAFile)
+		caCert, err := os.ReadFile(k.config.CAFile)
 		if err != nil {
 			k.logger.Fatal("kafka TLS CA file error: ", err)
 		}
@@ -231,7 +230,7 @@ func (k *KafkaSarama) loadEnv(prefix string) {
 		case reflect.Slice:
 			// Semicolon-separated list; empty entries are dropped.
 			var elems []string
-			for _, elm := range strings.Split(val, ";") {
+			for elm := range strings.SplitSeq(val, ";") {
 				if elm != "" {
 					elems = append(elems, elm)
 				}

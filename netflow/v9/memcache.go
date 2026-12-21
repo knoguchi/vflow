@@ -26,8 +26,8 @@ import (
 	"encoding/binary"
 	"encoding/json"
 	"hash/fnv"
-	"io/ioutil"
 	"net"
+	"os"
 	"sync"
 	"time"
 )
@@ -62,7 +62,7 @@ func GetCache(cacheFile string) MemCache {
 		err error
 	)
 
-	b, err := ioutil.ReadFile(cacheFile)
+	b, err := os.ReadFile(cacheFile)
 	if err == nil {
 		err = json.Unmarshal(b, &mem)
 		if err == nil && mem.ShardNo == shardNo {
@@ -71,7 +71,7 @@ func GetCache(cacheFile string) MemCache {
 	}
 
 	m := make(MemCache, shardNo)
-	for i := 0; i < shardNo; i++ {
+	for i := range shardNo {
 		m[i] = &TemplatesShard{Templates: make(map[uint32]Data)}
 	}
 
@@ -123,7 +123,7 @@ func (m MemCache) Dump(cacheFile string) error {
 		return err
 	}
 
-	err = ioutil.WriteFile(cacheFile, b, 0644)
+	err = os.WriteFile(cacheFile, b, 0644)
 	if err != nil {
 		return err
 	}

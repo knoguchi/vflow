@@ -8,7 +8,7 @@ import (
 	"testing"
 )
 
-func marshalMsg(t *testing.T, values ...interface{}) *Message {
+func marshalMsg(t *testing.T, values ...any) *Message {
 	t.Helper()
 	fields := make([]DecodedField, len(values))
 	for i, v := range values {

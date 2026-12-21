@@ -37,7 +37,7 @@ type TestMessage struct {
 
 type TestDecodedField struct {
 	I uint16
-	V interface{}
+	V any
 }
 
 var mockDecodedMsg = Message{

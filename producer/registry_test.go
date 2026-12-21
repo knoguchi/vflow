@@ -15,7 +15,7 @@ func (f *failingMQ) setup(string, *log.Logger) error       { return errSetup }
 func (f *failingMQ) inputMsg(string, chan []byte, *uint64) {}
 
 func TestNewProducerRegistry(t *testing.T) {
-	cases := map[string]interface{}{
+	cases := map[string]any{
 		"kafka":           (*KafkaSarama)(nil),
 		"kafka.sarama":    (*KafkaSarama)(nil),
 		"kafka.segmentio": (*KafkaSegmentio)(nil),
@@ -59,7 +59,7 @@ func TestShutdownClosesChannel(t *testing.T) {
 	}
 }
 
-func typeName(v interface{}) string {
+func typeName(v any) string {
 	return fmt.Sprintf("%T", v)
 }
 

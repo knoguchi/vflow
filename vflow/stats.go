@@ -94,19 +94,15 @@ func statsFlowHandler(protos []proto) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		rd := &rest{StartTime: startTime}
 		for _, p := range protos {
-			switch p.(type) {
+			switch v := p.(type) {
 			case *IPFIX:
-				ipfix, _ := p.(*IPFIX)
-				rd.IPFIX = ipfix.status()
+				rd.IPFIX = v.status()
 			case *SFlow:
-				sflow, _ := p.(*SFlow)
-				rd.SFlow = sflow.status()
+				rd.SFlow = v.status()
 			case *NetflowV5:
-				netflowv5, _ := p.(*NetflowV5)
-				rd.NetflowV5 = netflowv5.status()
+				rd.NetflowV5 = v.status()
 			case *NetflowV9:
-				netflowv9, _ := p.(*NetflowV9)
-				rd.NetflowV9 = netflowv9.status()
+				rd.NetflowV9 = v.status()
 			}
 		}
 
@@ -169,7 +165,7 @@ func statsPrometheus(protos []proto) {
 	http.ListenAndServe(addr, nil)
 }
 
-func promCounterDecoded(p interface{}) {
+func promCounterDecoded(p any) {
 	switch flow := p.(type) {
 	case *IPFIX:
 		promauto.NewCounterFunc(prometheus.CounterOpts{
@@ -206,7 +202,7 @@ func promCounterDecoded(p interface{}) {
 	}
 }
 
-func promCounterMQError(p interface{}) {
+func promCounterMQError(p any) {
 	switch flow := p.(type) {
 	case *IPFIX:
 		promauto.NewCounterFunc(prometheus.CounterOpts{
@@ -243,7 +239,7 @@ func promCounterMQError(p interface{}) {
 	}
 }
 
-func promCounterUDP(p interface{}) {
+func promCounterUDP(p any) {
 	switch flow := p.(type) {
 	case *IPFIX:
 		promauto.NewCounterFunc(prometheus.CounterOpts{
@@ -280,7 +276,7 @@ func promCounterUDP(p interface{}) {
 	}
 }
 
-func promGaugeMessageQueue(p interface{}) {
+func promGaugeMessageQueue(p any) {
 	switch flow := p.(type) {
 	case *IPFIX:
 		promauto.NewGaugeFunc(prometheus.GaugeOpts{
@@ -317,7 +313,7 @@ func promGaugeMessageQueue(p interface{}) {
 	}
 }
 
-func promGaugeUDPQueue(p interface{}) {
+func promGaugeUDPQueue(p any) {
 	switch flow := p.(type) {
 	case *IPFIX:
 		promauto.NewGaugeFunc(prometheus.GaugeOpts{
@@ -354,7 +350,7 @@ func promGaugeUDPQueue(p interface{}) {
 	}
 }
 
-func promGaugeWorkers(p interface{}) {
+func promGaugeWorkers(p any) {
 	switch flow := p.(type) {
 	case *IPFIX:
 		promauto.NewGaugeFunc(prometheus.GaugeOpts{
@@ -391,7 +387,7 @@ func promGaugeWorkers(p interface{}) {
 	}
 }
 
-func promGaugeUDPMirrorQueue(p interface{}) {
+func promGaugeUDPMirrorQueue(p any) {
 	switch flow := p.(type) {
 	case *IPFIX:
 		promauto.NewGaugeFunc(prometheus.GaugeOpts{
