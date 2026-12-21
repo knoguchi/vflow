@@ -10,3 +10,7 @@ vflow/vflow
 *.iml
 *.iws
 *~
+scripts/dpkg/etc/
+scripts/dpkg/lib/
+scripts/dpkg/usr/
+scripts/*.deb

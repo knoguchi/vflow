@@ -40,20 +40,20 @@ build:
 	cd stress; CGO_ENABLED=0 go build
 
 dpkg: build
-	mkdir -p ${DEBPATH}/etc/init.d ${DEBPATH}/etc/logrotate.d
+	mkdir -p ${DEBPATH}/lib/systemd/system ${DEBPATH}/etc/logrotate.d
 	mkdir -p ${DEBPATH}/etc/vflow ${DEBPATH}/usr/share/doc/vflow
-	mkdir -p ${DEBPATH}/usr/bin ${DEBPATH}/usr/local/vflow
+	mkdir -p ${DEBPATH}/usr/bin ${DEBPATH}/var/lib/vflow
 	sed -i 's/%VERSION%/${VERSION}/' ${DEBPATH}/DEBIAN/control
 	cp vflow/vflow ${DEBPATH}/usr/bin/
 	cp stress/stress ${DEBPATH}/usr/bin/vflow_stress
-	cp scripts/vflow.service ${DEBPATH}/etc/init.d/vflow
+	cp scripts/vflow.service ${DEBPATH}/lib/systemd/system/vflow.service
 	cp scripts/vflow.logrotate ${DEBPATH}/etc/logrotate.d/vflow
 	cp scripts/vflow.conf ${DEBPATH}/etc/vflow/vflow.conf
 	cp scripts/kafka.conf ${DEBPATH}/etc/vflow/mq.conf
 	cp scripts/ipfix.elements ${DEBPATH}/etc/vflow/
 	cp ${DEBPATH}/DEBIAN/copyright ${DEBPATH}/usr/share/doc/vflow/
 	cp LICENSE ${DEBPATH}/usr/share/doc/vflow/license
-	dpkg-deb -b ${DEBPATH}
+	dpkg-deb --root-owner-group -b ${DEBPATH}
 	mv ${DEBPATH}.deb scripts/vflow-${VERSION}-${ARCH}.deb
 	sed -i 's/${VERSION}/%VERSION%/' ${DEBPATH}/DEBIAN/control
 
@@ -64,7 +64,7 @@ rpm: build
 	cp vflow/vflow ${RPMPATH}/SOURCES/
 	cp stress/stress ${RPMPATH}/SOURCES/vflow_stress
 	cp scripts/vflow.conf ${RPMPATH}/SOURCES/
-	cp scripts/vflow.service ${RPMPATH}/SOURCES/
+	cp scripts/vflow.init ${RPMPATH}/SOURCES/vflow.service
 	cp scripts/vflow.logrotate ${RPMPATH}/SOURCES/
 	cp scripts/kafka.conf ${RPMPATH}/SOURCES/mq.conf
 	cp scripts/ipfix.elements ${RPMPATH}/SOURCES/
