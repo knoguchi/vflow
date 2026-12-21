@@ -40,6 +40,13 @@ build:
 	cd vflow; CGO_ENABLED=0 go build $(LDFLAGS)
 	cd stress; CGO_ENABLED=0 go build
 
+# Kafka consumer examples; built into bin/ and not part of the Debian package.
+.PHONY: consumers
+consumers:
+	mkdir -p bin
+	CGO_ENABLED=0 go build -o bin/vflow-consumer-cli ./consumers/cli
+	CGO_ENABLED=0 go build -o bin/vflow-consumer-clickhouse ./consumers/clickhouse
+
 dpkg: build
 	rm -rf ${DEBPATH}/etc ${DEBPATH}/lib ${DEBPATH}/usr ${DEBPATH}/var
 	mkdir -p ${DEBPATH}/usr/bin ${DEBPATH}/usr/lib/systemd/system
