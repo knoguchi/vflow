@@ -6,6 +6,7 @@ import (
 	"strings"
 	"sync"
 	"testing"
+	"time"
 )
 
 var (
@@ -91,11 +92,30 @@ func TestIPFIXRunDisabledReturns(t *testing.T) {
 // cache to the file set in testOptions.
 func TestIPFIXShutdownStopsListener(t *testing.T) {
 	i := startIPFIX(t)
-	i.shutdown()
 
-	if !i.stop.Load() {
-		t.Error("shutdown did not set the stop flag")
+	// A decoding worker that is still running when shutdown closes the UDP channel.
+	// It sends after a delay, so a shutdown that closes the MQ channel without
+	// waiting for it panics here.
+	workerDone := make(chan struct{})
+	ipfixWorkers.Add(1)
+	go func() {
+		defer ipfixWorkers.Done()
+		defer close(workerDone)
+		<-ipfixUDPCh
+		time.Sleep(50 * time.Millisecond)
+		select {
+		case ipfixMQCh <- []byte("late"):
+		default:
+		}
+	}()
+
+	i.shutdown()
+	select {
+	case <-workerDone:
+	case <-time.After(5 * time.Second):
+		t.Fatal("worker did not finish")
 	}
+	waitClosed(t, ipfixMQCh)
 	select {
 	case <-i.done:
 	default:
