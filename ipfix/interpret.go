@@ -67,7 +67,7 @@ func Interpret(b *[]byte, t FieldType) interface{} {
 		return binary.BigEndian.Uint32(*b)
 	case DateTimeMilliseconds, DateTimeMicroseconds, DateTimeNanoseconds:
 		return binary.BigEndian.Uint64(*b)
-	case Unknown, OctetArray:
+	case Unknown, OctetArray, Unsigned256:
 		return *b
 	}
 	return *b
@@ -87,6 +87,8 @@ func (t FieldType) minLen() int {
 		return 4
 	case Uint64, Int64, Float64:
 		return 8
+	case Unsigned256:
+		return 32
 	case DateTimeMilliseconds, DateTimeMicroseconds, DateTimeNanoseconds:
 		return 8
 	case MacAddress:

@@ -128,6 +128,9 @@ const (
 
 	// Ipv6Address represents a value of an IPv6 address.
 	Ipv6Address
+
+	// Unsigned256 represents a 256-bit unsigned value (used for flag sets).
+	Unsigned256
 )
 
 // FieldTypes represents data types
@@ -152,6 +155,11 @@ var FieldTypes = map[string]FieldType{
 	"dateTimeNanoseconds":  DateTimeNanoseconds,
 	"ipv4Address":          Ipv4Address,
 	"ipv6Address":          Ipv6Address,
+	"unsigned256":          Unsigned256,
+	// basicList and subTemplateList are exported as raw octets; their
+	// structure is not decoded.
+	"basicList":       OctetArray,
+	"subTemplateList": OctetArray,
 }
 
 // InfoModel maps element to name and type based on the field id and enterprise id
@@ -336,6 +344,25 @@ var InfoModel = IANAInfoModel{
 	ElementKey{0, 207}: InfoElementEntry{FieldID: 207, Name: "ipv4IHL", Type: FieldTypes["unsigned8"]},
 	ElementKey{0, 208}: InfoElementEntry{FieldID: 208, Name: "ipv4Options", Type: FieldTypes["unsigned32"]},
 	ElementKey{0, 209}: InfoElementEntry{FieldID: 209, Name: "tcpOptions", Type: FieldTypes["unsigned64"]},
+	// RFC 9740: IPv6 extension headers and TCP options
+	ElementKey{0, 513}: InfoElementEntry{FieldID: 513, Name: "ipv6ExtensionHeaderType", Type: FieldTypes["unsigned8"]},
+	ElementKey{0, 514}: InfoElementEntry{FieldID: 514, Name: "ipv6ExtensionHeaderCount", Type: FieldTypes["unsigned8"]},
+	ElementKey{0, 515}: InfoElementEntry{FieldID: 515, Name: "ipv6ExtensionHeadersFull", Type: FieldTypes["unsigned256"]},
+	ElementKey{0, 516}: InfoElementEntry{FieldID: 516, Name: "ipv6ExtensionHeaderTypeCountList", Type: FieldTypes["subTemplateList"]},
+	ElementKey{0, 517}: InfoElementEntry{FieldID: 517, Name: "ipv6ExtensionHeadersLimit", Type: FieldTypes["boolean"]},
+	ElementKey{0, 518}: InfoElementEntry{FieldID: 518, Name: "ipv6ExtensionHeadersChainLength", Type: FieldTypes["unsigned32"]},
+	ElementKey{0, 519}: InfoElementEntry{FieldID: 519, Name: "ipv6ExtensionHeaderChainLengthList", Type: FieldTypes["subTemplateList"]},
+	ElementKey{0, 520}: InfoElementEntry{FieldID: 520, Name: "tcpOptionsFull", Type: FieldTypes["unsigned256"]},
+	ElementKey{0, 521}: InfoElementEntry{FieldID: 521, Name: "tcpSharedOptionExID16", Type: FieldTypes["unsigned16"]},
+	ElementKey{0, 522}: InfoElementEntry{FieldID: 522, Name: "tcpSharedOptionExID32", Type: FieldTypes["unsigned32"]},
+	ElementKey{0, 523}: InfoElementEntry{FieldID: 523, Name: "tcpSharedOptionExID16List", Type: FieldTypes["basicList"]},
+	ElementKey{0, 524}: InfoElementEntry{FieldID: 524, Name: "tcpSharedOptionExID32List", Type: FieldTypes["basicList"]},
+	// RFC 9870: UDP options
+	ElementKey{0, 525}: InfoElementEntry{FieldID: 525, Name: "udpSafeOptions", Type: FieldTypes["unsigned256"]},
+	ElementKey{0, 526}: InfoElementEntry{FieldID: 526, Name: "udpUnsafeOptions", Type: FieldTypes["unsigned64"]},
+	ElementKey{0, 527}: InfoElementEntry{FieldID: 527, Name: "udpExID", Type: FieldTypes["unsigned16"]},
+	ElementKey{0, 528}: InfoElementEntry{FieldID: 528, Name: "udpSafeExIDList", Type: FieldTypes["basicList"]},
+	ElementKey{0, 529}: InfoElementEntry{FieldID: 529, Name: "udpUnsafeExIDList", Type: FieldTypes["basicList"]},
 	ElementKey{0, 210}: InfoElementEntry{FieldID: 210, Name: "paddingOctets", Type: FieldTypes["octetArray"]},
 	ElementKey{0, 211}: InfoElementEntry{FieldID: 211, Name: "collectorIPv4Address", Type: FieldTypes["ipv4Address"]},
 	ElementKey{0, 212}: InfoElementEntry{FieldID: 212, Name: "collectorIPv6Address", Type: FieldTypes["ipv6Address"]},
