@@ -244,12 +244,6 @@ func TestDecoderErrors(t *testing.T) {
 			wantMsg:  "short ipv6 header length",
 		},
 		{
-			name:     "unknown transport layer",
-			data:     concatBytes(ipv4Hdr(47), make([]byte, 8)),
-			protocol: headerProtocolIPv4,
-			wantMsg:  "unknown transport layer",
-		},
-		{
 			name:     "TCP header too short",
 			data:     concatBytes(ipv4Hdr(IANAProtoTCP), tcpPayload[:10]),
 			protocol: headerProtocolIPv4,
@@ -340,5 +334,16 @@ func TestDecodeICMPFields(t *testing.T) {
 	}
 	if got := icmp.RestHeader; len(got) != 2 || got[0] != 9 || got[1] != 8 {
 		t.Errorf("RestHeader = %v, want [9 8]", got)
+	}
+}
+
+// Unknown IP protocols (here GRE, 47) decode with OtherTransportLayer instead of an error.
+func TestUnknownTransportLayerIsOther(t *testing.T) {
+	p := NewPacket()
+	if _, err := p.Decoder(concatBytes(ipv4Hdr(47), make([]byte, 8)), headerProtocolIPv4); err != nil {
+		t.Fatal("unexpected error", err)
+	}
+	if _, ok := p.L4.(OtherTransportLayer); !ok {
+		t.Errorf("L4 = %T, want OtherTransportLayer", p.L4)
 	}
 }
