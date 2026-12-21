@@ -22,7 +22,10 @@
 
 package mirror
 
-import "encoding/binary"
+import (
+	"encoding/binary"
+	"net"
+)
 
 // UDP represents UDP header
 type UDP struct {
@@ -49,7 +52,39 @@ func (u *UDP) SetLen(b []byte, n int) {
 	binary.BigEndian.PutUint16(b[4:], uint16(UDPHLen+n))
 }
 
-// SetChecksum calculates and sets IPv6 checksum
-func (u *UDP) SetChecksum() {
-	// TODO
+// SetChecksum computes the UDP checksum over the IPv6 pseudo-header, the UDP
+// header and payload in segment (segment starts with the UDP header). It must
+// be called once the payload is in place. IPv6 requires a non-zero checksum,
+// so a computed 0 is transmitted as 0xffff (RFC 8200 section 8.1).
+func (u *UDP) SetChecksum(src, dst net.IP, segment []byte) {
+	segment[6], segment[7] = 0, 0
+
+	var sum uint32
+	add := func(b []byte) {
+		for i := 0; i+1 < len(b); i += 2 {
+			sum += uint32(b[i])<<8 | uint32(b[i+1])
+		}
+		if len(b)%2 == 1 {
+			sum += uint32(b[len(b)-1]) << 8
+		}
+	}
+
+	add(src.To16())
+	add(dst.To16())
+	length := uint32(len(segment))
+	sum += length >> 16
+	sum += length & 0xffff
+	sum += uint32(UDPProto)
+	add(segment)
+
+	for sum>>16 != 0 {
+		sum = (sum & 0xffff) + (sum >> 16)
+	}
+
+	c := ^uint16(sum)
+	if c == 0 {
+		c = 0xffff
+	}
+	binary.BigEndian.PutUint16(segment[6:], c)
+	u.Checksum = int(c)
 }
