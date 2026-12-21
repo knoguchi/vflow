@@ -63,6 +63,9 @@ type IPFIXStats struct {
 	Workers        int32
 }
 
+// ipfixWorkers tracks decoding goroutines so shutdown can wait for them.
+var ipfixWorkers sync.WaitGroup
+
 var (
 	ipfixUDPCh         = make(chan IPFIXUDPMsg, 1000)
 	ipfixMCh           = make(chan IPFIXUDPMsg, 1000)
@@ -110,7 +113,9 @@ func (i *IPFIX) run() {
 
 	atomic.AddInt32(&i.stats.Workers, int32(i.workers))
 	for n := 0; n < i.workers; n++ {
+		ipfixWorkers.Add(1)
 		go func() {
+			defer ipfixWorkers.Done()
 			wQuit := make(chan struct{})
 			i.pool <- wQuit
 			i.ipfixWorker(wQuit)
@@ -187,10 +192,14 @@ func (i *IPFIX) shutdown() {
 		logger.Println("couldn't not dump template", err)
 	}
 
-	// logging and close UDP channel
-	logger.Println("ipfix has been shutdown")
+	// close the UDP channel so workers stop, then wait for them. Only after that
+	// may the MQ channel close: a worker that is still decoding would otherwise
+	// send on a closed channel and panic.
 	close(ipfixUDPCh)
+	ipfixWorkers.Wait()
 	close(ipfixMQCh)
+
+	logger.Println("ipfix has been shutdown")
 }
 
 func (i *IPFIX) ipfixWorker(wQuit chan struct{}) {
@@ -312,7 +321,9 @@ func (i *IPFIX) dynWorkers() {
 			}
 
 			for n = 0; n < newWorkers; n++ {
+				ipfixWorkers.Add(1)
 				go func() {
+					defer ipfixWorkers.Done()
 					atomic.AddInt32(&i.stats.Workers, 1)
 					wQuit := make(chan struct{})
 					i.pool <- wQuit
