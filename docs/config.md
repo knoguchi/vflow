@@ -33,6 +33,7 @@ The vFlow configuration contains the following keys
 |ipfix-mirror-workers    | 5                              | IPFIX replicator concurrent packet generator     |
 |ipfix-tpl-cache-file    | /tmp/vflow.templates           | IPFIX templates cache file                       |
 |ipfix-rpc-enabled       | true                           | enable/disable IPFIX RPC                         |
+|ipfix-rpc-port          | 8085                           | TCP port for IPFIX RPC (same on all nodes)       |
 |ipfix-skip-unknown      | false                          | enable/disable skipping of unknown elements      |
 |sflow-enabled           | true                           | enable/disable sFlow decoders                    |
 |sflow-port              | 6343                           | server sFlow UDP port                            |
