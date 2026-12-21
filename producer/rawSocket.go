@@ -23,7 +23,8 @@
 package producer
 
 import (
-	"io/ioutil"
+	"os"
+
 	"log"
 	"strings"
 
@@ -115,7 +116,7 @@ func (rs *RawSocket) inputMsg(topic string, mCh chan []byte, ec *uint64) {
 }
 
 func (rs *RawSocket) load(f string) error {
-	b, err := ioutil.ReadFile(f)
+	b, err := os.ReadFile(f)
 	if err != nil {
 		return err
 	}

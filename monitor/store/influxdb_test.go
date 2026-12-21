@@ -13,7 +13,7 @@ import (
 func parseLines(t *testing.T, body string) map[string]int64 {
 	t.Helper()
 	out := make(map[string]int64)
-	for _, line := range strings.Split(strings.TrimSuffix(body, "\n"), "\n") {
+	for line := range strings.SplitSeq(strings.TrimSuffix(body, "\n"), "\n") {
 		i := strings.LastIndex(line, " value=")
 		if i < 0 {
 			t.Fatalf("malformed line %q", line)

@@ -173,10 +173,7 @@ func (sh *SampledHeader) unmarshal(r io.Reader) error {
 	}
 
 	// cut off a header length mod 4 == 0 number of bytes
-	tmp := (4 - sh.HeaderLength) % 4
-	if tmp < 0 {
-		tmp += 4
-	}
+	tmp := (4 - sh.HeaderLength%4) % 4
 
 	sh.Header = make([]byte, sh.HeaderLength+tmp)
 	if _, err = r.Read(sh.Header); err != nil {

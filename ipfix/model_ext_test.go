@@ -1,6 +1,7 @@
 package ipfix
 
 import (
+	"maps"
 	"os"
 	"path/filepath"
 	"testing"
@@ -21,9 +22,7 @@ func TestLoadExtElementsMissingFileKeepsModel(t *testing.T) {
 // copyModel returns a copy so tests can restore InfoModel without aliasing it.
 func copyModel(m map[ElementKey]InfoElementEntry) map[ElementKey]InfoElementEntry {
 	c := make(map[ElementKey]InfoElementEntry, len(m))
-	for k, v := range m {
-		c[k] = v
-	}
+	maps.Copy(c, m)
 	return c
 }
 

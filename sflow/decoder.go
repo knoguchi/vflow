@@ -26,6 +26,7 @@ import (
 	"errors"
 	"io"
 	"net"
+	"slices"
 	"time"
 )
 
@@ -74,13 +75,13 @@ type SFSampledHeader struct {
 }
 
 // Sample represents sFlow sample flow
-type Sample interface{}
+type Sample any
 
 // Counter represents sFlow counters
-type Counter interface{}
+type Counter any
 
 // Record represents sFlow sample record record
-type Record interface{}
+type Record any
 
 var (
 	errNoneEnterpriseStandard = errors.New("the enterprise is not standard sflow data")
@@ -241,14 +242,9 @@ func (d *SFDecoder) getSampleInfo() (uint32, uint32, error) {
 }
 
 func (d *SFDecoder) isFilterMatch(f uint32) bool {
-	for _, v := range d.filter {
-		if v == f {
-			return true
-		}
-	}
-	return false
+	return slices.Contains(d.filter, f)
 }
 
-func read(r io.Reader, v interface{}) error {
+func read(r io.Reader, v any) error {
 	return binary.Read(r, binary.BigEndian, v)
 }

@@ -44,7 +44,7 @@ type options struct {
 
 type dataField struct {
 	I int
-	V interface{}
+	V any
 }
 
 type ipfix struct {
@@ -89,7 +89,7 @@ func runWorkers(workers int, open func() (consumerSource, error), every time.Dur
 
 	wg.Add(workers)
 
-	for i := 0; i < workers; i++ {
+	for i := range workers {
 		go func(ti int) {
 			defer wg.Done()
 

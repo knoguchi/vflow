@@ -23,7 +23,6 @@
 package ipfix
 
 import (
-	"io/ioutil"
 	"os"
 	"path"
 
@@ -656,7 +655,7 @@ func LoadExtElements(cfgPath string) error {
 		return nil
 	}
 
-	b, err := ioutil.ReadFile(file)
+	b, err := os.ReadFile(file)
 	if err != nil {
 		return err
 	}

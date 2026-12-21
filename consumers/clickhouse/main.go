@@ -46,7 +46,7 @@ type options struct {
 
 type dataField struct {
 	I int
-	V interface{}
+	V any
 }
 
 type ipfix struct {
@@ -55,7 +55,6 @@ type ipfix struct {
 }
 
 type dIPFIXSample struct {
-	device string
 	src    string
 	dst    string
 	srcASN uint64
@@ -89,7 +88,7 @@ func main() {
 
 	flag.Parse()
 
-	for i := 0; i < 5; i++ {
+	for range 5 {
 		go ingestClickHouse(ch)
 	}
 
@@ -104,7 +103,7 @@ func runWorkers(workers int, open func() (consumerSource, error), every time.Dur
 
 	wg.Add(workers)
 
-	for i := 0; i < workers; i++ {
+	for i := range workers {
 		go func(ti int) {
 			defer wg.Done()
 
@@ -182,14 +181,14 @@ const batchSize = 10000
 
 // sampleExecer is the part of *sql.Stmt used to write one row
 type sampleExecer interface {
-	Exec(args ...interface{}) (sql.Result, error)
+	Exec(args ...any) (sql.Result, error)
 }
 
 // insertSamples takes n records from ch and writes one row per data set.
 func insertSamples(stmt sampleExecer, ch <-chan ipfix, n int) error {
 	var sample ipfix
 
-	for i := 0; i < n; i++ {
+	for range n {
 		sample = <-ch
 		for _, data := range sample.DataSets {
 			s := decodeDataSet(data)

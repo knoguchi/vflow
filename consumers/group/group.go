@@ -93,9 +93,13 @@ func (s *Source) Close() error {
 // handler implements sarama.ConsumerGroupHandler.
 type handler struct{ s *Source }
 
-func (h handler) Setup(sarama.ConsumerGroupSession) error   { return nil }
+// Setup implements sarama.ConsumerGroupHandler.
+func (h handler) Setup(sarama.ConsumerGroupSession) error { return nil }
+
+// Cleanup implements sarama.ConsumerGroupHandler.
 func (h handler) Cleanup(sarama.ConsumerGroupSession) error { return nil }
 
+// ConsumeClaim forwards claimed messages to the source until the session ends.
 func (h handler) ConsumeClaim(sess sarama.ConsumerGroupSession, claim sarama.ConsumerGroupClaim) error {
 	for {
 		select {

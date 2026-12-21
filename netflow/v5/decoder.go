@@ -320,7 +320,7 @@ func (d *Decoder) decodeFlows(flowCount int, msg *Message) error {
 	var err error
 
 	if expectedLen > remainingLen {
-		err = fmt.Errorf("Expect %v bytes to read, %v remaining bytes encountered", expectedLen, remainingLen)
+		err = fmt.Errorf("expect %v bytes to read, %v remaining bytes encountered", expectedLen, remainingLen)
 	}
 
 	// there should be *flowCount* number of flows in the message, each 48 bytes long

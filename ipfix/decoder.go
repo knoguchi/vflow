@@ -81,7 +81,7 @@ type Message struct {
 // DecodedField represents a decoded field
 type DecodedField struct {
 	ID           uint16
-	Value        interface{}
+	Value        any
 	EnterpriseNo uint32
 }
 

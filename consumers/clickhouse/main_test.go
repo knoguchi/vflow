@@ -232,11 +232,11 @@ func TestFlagDefaults(t *testing.T) {
 }
 
 type recordingExec struct {
-	rows [][]interface{}
+	rows [][]any
 	err  error
 }
 
-func (r *recordingExec) Exec(args ...interface{}) (sql.Result, error) {
+func (r *recordingExec) Exec(args ...any) (sql.Result, error) {
 	if r.err != nil {
 		return nil, r.err
 	}

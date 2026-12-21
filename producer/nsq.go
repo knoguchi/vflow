@@ -23,7 +23,8 @@
 package producer
 
 import (
-	"io/ioutil"
+	"os"
+
 	"log"
 
 	"github.com/nsqio/go-nsq"
@@ -96,7 +97,7 @@ func (n *NSQ) inputMsg(topic string, mCh chan []byte, ec *uint64) {
 }
 
 func (n *NSQ) load(f string) error {
-	b, err := ioutil.ReadFile(f)
+	b, err := os.ReadFile(f)
 	if err != nil {
 		return err
 	}

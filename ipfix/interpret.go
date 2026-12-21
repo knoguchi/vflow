@@ -29,7 +29,7 @@ import (
 )
 
 // Interpret read data fields based on the type - big endian
-func Interpret(b *[]byte, t FieldType) interface{} {
+func Interpret(b *[]byte, t FieldType) any {
 	if len(*b) < t.minLen() {
 		return *b
 	}

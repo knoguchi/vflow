@@ -120,7 +120,7 @@ func v5Packet(flows int) []byte {
 	binary.BigEndian.PutUint16(b[2:], uint16(flows))
 	binary.BigEndian.PutUint32(b[4:], 1000)       // sys uptime
 	binary.BigEndian.PutUint32(b[8:], 1500000000) // unix secs
-	for i := 0; i < flows; i++ {
+	for i := range flows {
 		r := b[24+48*i:]
 		copy(r[0:4], net.IPv4(10, 0, 0, byte(i)).To4())
 		copy(r[4:8], net.IPv4(192, 168, 0, byte(i)).To4())

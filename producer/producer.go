@@ -82,12 +82,10 @@ func (p *Producer) Run() error {
 		return err
 	}
 
-	wg.Add(1)
-	go func() {
-		defer wg.Done()
+	wg.Go(func() {
 		topic := p.Topic
 		p.MQ.inputMsg(topic, p.Chan, p.MQErrorCount)
-	}()
+	})
 
 	wg.Wait()
 

@@ -25,12 +25,9 @@ package netflow5
 import (
 	"bytes"
 	"encoding/binary"
-	"errors"
 	"net"
 	"strconv"
 )
-
-var errUknownMarshalDataType = errors.New("unknown data type to marshal")
 
 // JSONMarshal encodes netflow v9 message
 func (m *Message) JSONMarshal(b *bytes.Buffer) ([]byte, error) {

@@ -69,10 +69,9 @@ type vFlowServer struct {
 
 // Discovery represents vflow discovery
 type Discovery struct {
-	conn         interface{}
+	conn         any
 	group        net.IP
 	port         int
-	rcvdMsg      chan net.IP
 	vFlowServers map[string]vFlowServer
 	mu           sync.RWMutex
 }

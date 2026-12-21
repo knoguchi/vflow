@@ -132,7 +132,7 @@ func TestDecodeCounterRecords(t *testing.T) {
 			}
 
 			// Every truncated prefix must be reported as an error.
-			for n := 0; n < len(enc); n++ {
+			for n := range enc {
 				if _, err := tt.decode(bytes.NewReader(enc[:n])); err == nil {
 					t.Errorf("truncated to %d of %d bytes: expected error", n, len(enc))
 					break

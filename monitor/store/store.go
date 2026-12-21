@@ -26,7 +26,7 @@ import (
 	"bytes"
 	"encoding/json"
 	"errors"
-	"io/ioutil"
+	"io"
 	"net/http"
 	"os"
 	"time"
@@ -117,7 +117,7 @@ func NewHTTP() *Client {
 }
 
 // Get tries to get metrics through HTTP w/ get method
-func (c *Client) Get(url string, s interface{}) error {
+func (c *Client) Get(url string, s any) error {
 
 	resp, err := c.client.Get(url)
 	if err != nil {
@@ -125,7 +125,7 @@ func (c *Client) Get(url string, s interface{}) error {
 	}
 	defer resp.Body.Close()
 
-	body, err := ioutil.ReadAll(resp.Body)
+	body, err := io.ReadAll(resp.Body)
 	if err != nil {
 		return err
 	}
@@ -148,7 +148,7 @@ func (c *Client) Post(url string, cType, query string) (int, []byte, error) {
 
 	defer resp.Body.Close()
 
-	body, err := ioutil.ReadAll(resp.Body)
+	body, err := io.ReadAll(resp.Body)
 	if err != nil {
 		return resp.StatusCode, nil, err
 	}
@@ -174,10 +174,10 @@ func getFlow(vhost, host string) (*Flow, *Flow, error) {
 
 	flow.Timestamp = time.Now().Unix()
 
-	b, err := ioutil.ReadFile(lastFlowFile)
+	b, err := os.ReadFile(lastFlowFile)
 	if err != nil {
 		b, _ = json.Marshal(flow)
-		ioutil.WriteFile(lastFlowFile, b, 0644)
+		os.WriteFile(lastFlowFile, b, 0644)
 		return nil, nil, err
 	}
 
@@ -191,7 +191,7 @@ func getFlow(vhost, host string) (*Flow, *Flow, error) {
 		return nil, nil, err
 	}
 
-	ioutil.WriteFile(lastFlowFile, b, 0644)
+	os.WriteFile(lastFlowFile, b, 0644)
 
 	// once the vFlow restarted
 	if flow.StartTime != lastFlow.StartTime {

@@ -25,7 +25,6 @@ package main
 import (
 	"flag"
 	"fmt"
-	"io/ioutil"
 	"log"
 	"os"
 	"os/exec"
@@ -121,13 +120,15 @@ func init() {
 	}
 }
 
+// String implements flag.Value. It returns a fixed label, not the values.
 func (a *arrUInt32Flags) String() string {
 	return "SFlow Type string"
 }
 
+// Set parses a comma-separated list of uint32 values and appends them.
 func (a *arrUInt32Flags) Set(value string) error {
-	arr := strings.Split(value, ",")
-	for _, v := range arr {
+	arr := strings.SplitSeq(value, ",")
+	for v := range arr {
 		v64, err := strconv.ParseUint(v, 10, 32)
 		if err != nil {
 			return err
@@ -245,7 +246,7 @@ func (opts Options) vFlowPIDWrite() {
 }
 
 func (opts Options) vFlowIsRunning() bool {
-	b, err := ioutil.ReadFile(opts.PIDFile)
+	b, err := os.ReadFile(opts.PIDFile)
 	if err != nil {
 		return false
 	}
@@ -411,7 +412,7 @@ func (opts *Options) loadCfg() {
 		}
 	}
 
-	b, err := ioutil.ReadFile(file)
+	b, err := os.ReadFile(file)
 	if err != nil {
 		opts.Logger.Println(err)
 		return
@@ -423,7 +424,7 @@ func (opts *Options) loadCfg() {
 }
 
 func (opts *Options) getEnv() {
-	r := reflect.TypeOf(*opts)
+	r := reflect.TypeFor[Options]()
 	for i := 0; i < r.NumField(); i++ {
 		key := strings.ToUpper(r.Field(i).Tag.Get("yaml"))
 		key = strings.ReplaceAll(key, "-", "_")

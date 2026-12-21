@@ -199,7 +199,7 @@ func TestSendTemplateEmitsInitialBatch(t *testing.T) {
 	go g.sendTemplate()
 
 	want := len(ipfixTemplates) * 2
-	for i := 0; i < want; i++ {
+	for i := range want {
 		select {
 		case <-g.ch:
 		case <-time.After(2 * time.Second):
@@ -213,7 +213,7 @@ func TestSendTemplateOptEmitsInitialBatch(t *testing.T) {
 	g.Tick = time.Hour
 	go g.sendTemplateOpt()
 
-	for i := 0; i < len(ipfixTemplatesOpt); i++ {
+	for i := range ipfixTemplatesOpt {
 		select {
 		case p := <-g.ch:
 			checkPacket(t, p, net.ParseIP("192.168.1.1"), net.ParseIP("10.0.0.1"), g.Port, ipfixTemplatesOpt[i])

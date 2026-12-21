@@ -90,7 +90,7 @@ var (
 
 	// ipfix udp payload pool
 	ipfixBuffer = &sync.Pool{
-		New: func() interface{} {
+		New: func() any {
 			return make([]byte, opts.IPFIXUDPSize)
 		},
 	}
@@ -126,13 +126,11 @@ func (i *IPFIX) run() {
 
 	atomic.AddInt32(&i.stats.Workers, int32(i.workers))
 	for n := 0; n < i.workers; n++ {
-		ipfixWorkers.Add(1)
-		go func() {
-			defer ipfixWorkers.Done()
+		ipfixWorkers.Go(func() {
 			wQuit := make(chan struct{})
 			i.pool <- wQuit
 			i.ipfixWorker(wQuit)
-		}()
+		})
 	}
 
 	logger.Printf("ipfix is running (UDP: listening on [::]:%d workers#: %d)", i.port, i.workers)
@@ -335,14 +333,12 @@ func (i *IPFIX) dynWorkers() {
 			}
 
 			for n = 0; n < newWorkers; n++ {
-				ipfixWorkers.Add(1)
-				go func() {
-					defer ipfixWorkers.Done()
+				ipfixWorkers.Go(func() {
 					atomic.AddInt32(&i.stats.Workers, 1)
 					wQuit := make(chan struct{})
 					i.pool <- wQuit
 					i.ipfixWorker(wQuit)
-				}()
+				})
 			}
 
 		}
@@ -355,7 +351,7 @@ func (i *IPFIX) dynWorkers() {
 		}
 
 		if nSeq > 15 {
-			for n = 0; n < 10; n++ {
+			for n = range 10 {
 				if len(i.pool) > i.workers {
 					atomic.AddInt32(&i.stats.Workers, -1)
 					wQuit := <-i.pool

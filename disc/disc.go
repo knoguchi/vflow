@@ -75,7 +75,7 @@ func Run(ip, port string) error {
 // Listen receives discovery hello packet
 func Listen(ip, port string) (*Discovery, error) {
 	var (
-		conn interface{}
+		conn any
 		buff = make([]byte, 1500)
 		disc = &Discovery{
 			vFlowServers: make(map[string]vFlowServer, 10),

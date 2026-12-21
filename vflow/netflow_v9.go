@@ -70,7 +70,7 @@ var (
 
 	// ipfix udp payload pool
 	netflowV9Buffer = &sync.Pool{
-		New: func() interface{} {
+		New: func() any {
 			return make([]byte, opts.NetflowV9UDPSize)
 		},
 	}
@@ -302,7 +302,7 @@ func (i *NetflowV9) dynWorkers() {
 		}
 
 		if nSeq > 15 {
-			for n = 0; n < 10; n++ {
+			for n = range 10 {
 				if len(i.pool) > i.workers {
 					atomic.AddInt32(&i.stats.Workers, -1)
 					wQuit := <-i.pool
