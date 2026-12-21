@@ -34,6 +34,8 @@ import (
 	"runtime"
 	"strconv"
 	"strings"
+
+	"gopkg.in/yaml.v2"
 )
 
 var (
