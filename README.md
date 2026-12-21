@@ -1,6 +1,6 @@
 ![vFlow](docs/imgs/vflow_logo.png?raw=true "vFlow logo")
 ##
-[![Build Status](https://github.com/EdgeCast/vflow/workflows/vflow/badge.svg)](https://github.com/EdgeCast/vflow/actions?query=workflow%3Avflow) [![Go Report Card](https://goreportcard.com/badge/github.com/EdgeCast/vflow)](https://goreportcard.com/report/github.com/EdgeCast/vflow) [![GoDev](https://pkg.go.dev/badge/github.com/EdgeCast/vflow?utm_source=godoc)](https://pkg.go.dev/github.com/EdgeCast/vflow)
+[![Build Status](https://github.com/knoguchi/vflow/workflows/vflow/badge.svg)](https://github.com/knoguchi/vflow/actions?query=workflow%3Avflow) [![Go Report Card](https://goreportcard.com/badge/github.com/EdgeCast/vflow)](https://goreportcard.com/report/github.com/EdgeCast/vflow) [![GoDev](https://pkg.go.dev/badge/github.com/EdgeCast/vflow?utm_source=godoc)](https://pkg.go.dev/github.com/EdgeCast/vflow)
 
 High-performance, scalable and reliable IPFIX, sFlow and Netflow collector (written in pure Golang).
 
@@ -24,7 +24,7 @@ High-performance, scalable and reliable IPFIX, sFlow and Netflow collector (writ
 - [JUNOS Integration](/docs/junos_integration.md).
 - [Monitoring](/monitor/README.md).
 - [Stress / Load Generator](/stress/README.md).
-- [Kafka consumer examples](https://github.com/EdgeCast/vflow/tree/master/consumers).
+- [Kafka consumer examples](https://github.com/knoguchi/vflow/tree/master/consumers).
 
 ## Decoded IPFIX data
 The IPFIX data decodes to JSON format and IDs are [IANA IPFIX element ID](http://www.iana.org/assignments/ipfix/ipfix.xhtml)
@@ -76,7 +76,7 @@ service vflow start
 
 ## Kubernetes
 ```
-kubectl apply -f https://github.com/EdgeCast/vflow/blob/master/kubernetes/deploy.yaml
+kubectl apply -f https://github.com/knoguchi/vflow/blob/master/kubernetes/deploy.yaml
 ```
 
 ## Docker
