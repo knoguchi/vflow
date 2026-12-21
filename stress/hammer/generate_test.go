@@ -22,6 +22,7 @@ func newTestIPFIX(vflow net.IP, srcs ...net.IP) *IPFIX {
 		ch:        make(chan Packet, 1024),
 		srcs:      srcs,
 		vflow:     vflow,
+		metrics:   NewMetricsIPFIX(),
 		MaxRouter: 10,
 		Port:      4739,
 	}
@@ -32,6 +33,7 @@ func newTestSFlow(vflow net.IP, srcs ...net.IP) *SFlow {
 		ch:        make(chan Packet, 1024),
 		srcs:      srcs,
 		vflow:     vflow,
+		metrics:   NewMetricsSFlow(),
 		MaxRouter: 10,
 		Port:      6343,
 	}
