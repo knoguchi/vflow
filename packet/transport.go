@@ -22,7 +22,10 @@
 
 package packet
 
-import "errors"
+import (
+	"errors"
+	"net"
+)
 
 // TCPHeader represents TCP header
 type TCPHeader struct {
@@ -39,9 +42,28 @@ type UDPHeader struct {
 	DstPort int
 }
 
+// IPIPHeader represents the inner IPv4 header of an IP-in-IP packet and,
+// when the inner protocol is TCP or UDP, its ports.
+type IPIPHeader struct {
+	InnerVersion  int
+	InnerTOS      int
+	InnerTotalLen int
+	InnerID       int
+	InnerFlags    int
+	InnerFragOff  int
+	InnerTTL      int
+	InnerProtocol int
+	InnerChecksum int
+	InnerSrc      string
+	InnerDst      string
+	SrcPort       int // zero unless the inner protocol is TCP or UDP
+	DstPort       int // zero unless the inner protocol is TCP or UDP
+}
+
 var (
-	errShortTCPHeaderLength = errors.New("short TCP header length")
-	errShortUDPHeaderLength = errors.New("short UDP header length")
+	errShortTCPHeaderLength  = errors.New("short TCP header length")
+	errShortUDPHeaderLength  = errors.New("short UDP header length")
+	errShortIPIPHeaderLength = errors.New("short IPIP header length")
 )
 
 func decodeTCP(b []byte) (TCPHeader, error) {
@@ -67,4 +89,43 @@ func decodeUDP(b []byte) (UDPHeader, error) {
 		SrcPort: int(b[0])<<8 | int(b[1]),
 		DstPort: int(b[2])<<8 | int(b[3]),
 	}, nil
+}
+
+// decodeIPIP parses the inner IPv4 header. It returns the header and the number
+// of bytes the inner header occupies. Ports are read only for inner TCP and UDP.
+func decodeIPIP(b []byte) (IPIPHeader, int, error) {
+	if len(b) < IPv4HLen {
+		return IPIPHeader{}, 0, errShortIPIPHeaderLength
+	}
+
+	ihl := int(b[0]&0x0f) * 4
+	if ihl < IPv4HLen || len(b) < ihl {
+		return IPIPHeader{}, 0, errShortIPIPHeaderLength
+	}
+
+	var (
+		src net.IP = b[12:16]
+		dst net.IP = b[16:20]
+	)
+
+	h := IPIPHeader{
+		InnerVersion:  int(b[0] >> 4),
+		InnerTOS:      int(b[1]),
+		InnerTotalLen: int(b[2])<<8 | int(b[3]),
+		InnerID:       int(b[4])<<8 | int(b[5]),
+		InnerFlags:    int(b[6] >> 5),
+		InnerFragOff:  (int(b[6])&0x1f)<<8 | int(b[7]),
+		InnerTTL:      int(b[8]),
+		InnerProtocol: int(b[9]),
+		InnerChecksum: int(b[10])<<8 | int(b[11]),
+		InnerSrc:      src.String(),
+		InnerDst:      dst.String(),
+	}
+
+	if (h.InnerProtocol == IANAProtoTCP || h.InnerProtocol == IANAProtoUDP) && len(b) >= ihl+4 {
+		h.SrcPort = int(b[ihl])<<8 | int(b[ihl+1])
+		h.DstPort = int(b[ihl+2])<<8 | int(b[ihl+3])
+	}
+
+	return h, ihl, nil
 }
