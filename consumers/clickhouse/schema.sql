@@ -1,4 +1,6 @@
-CREATE TABLE samples
+CREATE DATABASE IF NOT EXISTS vflow;
+
+CREATE TABLE IF NOT EXISTS vflow.samples
 (
     date Date,
     time DateTime,
@@ -8,4 +10,7 @@ CREATE TABLE samples
     srcASN UInt64,
     dstASN UInt64,
     proto UInt8
-) ENGINE = ReplicatedMergeTree('/clickhouse/tables/1/', '1', date, (src, time), 8192);
+)
+ENGINE = ReplicatedMergeTree('/clickhouse/tables/{shard}/samples', '{replica}')
+PARTITION BY toYYYYMMDD(date)
+ORDER BY (src, time);

@@ -1,7 +1,7 @@
 ## Clickhouse, Apache Kafka
-ClickHouse is an open source column-oriented database management system capable of real time generation of analytical data reports using SQL queries. ClickHouse's performance exceeds comparable column-oriented DBMS currently available on the market. It processes hundreds of millions to more than a billion rows and tens of gigabytes of data per single server per second. ClickHouse uses all available hardware to it's full potential to process each query as fast as possible. The peak processing performance for a single query (after decompression, only used columns) stands at more than 2 terabytes per second. (https://clickhouse.yandex/)
+ClickHouse is an open source column-oriented database management system capable of real time generation of analytical data reports using SQL queries. ClickHouse's performance exceeds comparable column-oriented DBMS currently available on the market. It processes hundreds of millions to more than a billion rows and tens of gigabytes of data per single server per second. ClickHouse uses all available hardware to it's full potential to process each query as fast as possible. The peak processing performance for a single query (after decompression, only used columns) stands at more than 2 terabytes per second. (https://clickhouse.com/)
 ![Alt text](/docs/imgs/clickhouse.jpeg?raw=true "vFlow")
-The below clickhouse setup needs a zookeeper server, replica server is optional.
+The below clickhouse setup needs a ZooKeeper or ClickHouse Keeper server; a replica is optional.
 
 ### Configuration (/etc/clickhouse-server/config.xml)
 Configure at least a zookeeper host (replica server is optional)
@@ -29,29 +29,24 @@ Configure at least a zookeeper host (replica server is optional)
 </remote_servers>    
 ```
 
-### Create Database
+Each server also needs `shard` and `replica` macros in `config.xml`, which the table's Keeper path uses:
 ```
-CREATE DATABASE vflow
+<macros>
+    <shard>01</shard>
+    <replica>replica1</replica>
+</macros>
 ```
 
-### Create Table
+### Create Database and Table
+The schema is in [schema.sql](schema.sql):
 ```
-CREATE TABLE vflow.samples
-(
-    date Date,
-    time DateTime,
-    device String,
-    src String,
-    dst String,
-    srcASN UInt64,
-    dstASN UInt64,
-    proto UInt8
-) ENGINE = ReplicatedMergeTree('/clickhouse/tables/1/', '1', date, (src, time), 8192);
+clickhouse-client --multiquery < schema.sql
 ```
+
 ### Build Kafka Consumer
+From the repository root:
 ```
-go get -d ./...
-go build main.go
+go build -o vflow-clickhouse ./consumers/clickhouse
 ```
 
 ### Benchmark Details

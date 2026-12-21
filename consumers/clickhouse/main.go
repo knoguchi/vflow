@@ -20,18 +20,20 @@
 //: limitations under the License.
 //: ----------------------------------------------------------------------------
 
-// Package main is the vflow IPFIX consumer for the ClickHouse database (https://clickhouse.yandex)
+// Package main is the vflow IPFIX consumer for the ClickHouse database (https://clickhouse.com)
 package main
 
 import (
 	"database/sql"
 	"encoding/json"
+	"errors"
 	"flag"
 	"log"
 	"sync"
 	"time"
 
-	"github.com/ClickHouse/clickhouse-go"
+	_ "github.com/ClickHouse/clickhouse-go/v2" // registers the "clickhouse" database/sql driver
+	"github.com/ClickHouse/clickhouse-go/v2/lib/proto"
 	"github.com/IBM/sarama"
 	"github.com/knoguchi/vflow/consumers/group"
 )
@@ -210,12 +212,13 @@ func insertSamples(stmt sampleExecer, ch <-chan ipfix, n int) error {
 }
 
 func ingestClickHouse(ch chan ipfix) {
-	connect, err := sql.Open("clickhouse", "tcp://127.0.0.1:9000?debug=false")
+	connect, err := sql.Open("clickhouse", "clickhouse://127.0.0.1:9000?debug=false")
 	if err != nil {
 		log.Fatal(err)
 	}
 	if err := connect.Ping(); err != nil {
-		if exception, ok := err.(*clickhouse.Exception); ok {
+		var exception *proto.Exception
+		if errors.As(err, &exception) {
 			log.Printf("[%d] %s \n%s\n", exception.Code, exception.Message, exception.StackTrace)
 		} else {
 			log.Println(err)
