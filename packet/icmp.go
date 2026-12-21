@@ -31,6 +31,7 @@ import "errors"
 //   |                          Rest of Header                       |
 //   +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 
+// ICMP is an ICMP header.
 type ICMP struct {
 	// Type is ICMP type
 	Type int

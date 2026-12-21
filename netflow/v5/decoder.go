@@ -33,9 +33,8 @@ import (
 
 type nonfatalError error
 
-// PacketHeader represents Netflow v5 packet header
-// Based on docs at https://www.plixer.com/support/netflow-v5/
-// 24 bytes long
+// PacketHeader is the 24-byte header of a NetFlow v5 export packet. See
+// https://www.plixer.com/support/netflow-v5/.
 type PacketHeader struct {
 	Version        uint16 // Version of Flow Record format exported in this packet
 	Count          uint16 // The total number of flows in the Export Packet
@@ -49,9 +48,8 @@ type PacketHeader struct {
 	// The Sampling Interval - first 2 bits are the sampling mode, the last 14 bits hold the sampling interval
 }
 
-// FlowRecord represents Netflow v5 flow
-// Based on docs at https://www.plixer.com/support/netflow-v5/
-// 48 bytes long
+// FlowRecord is one 48-byte NetFlow v5 flow record. See
+// https://www.plixer.com/support/netflow-v5/.
 type FlowRecord struct {
 	SrcAddr   uint32 // Source IP Address
 	DstAddr   uint32 // Destination IP Address
@@ -75,13 +73,13 @@ type FlowRecord struct {
 	Padding2  uint16 // Unused (zero) bytes
 }
 
-// Decoder represents Netflow payload and remote address
+// Decoder decodes one NetFlow v5 packet received from a remote exporter.
 type Decoder struct {
 	raddr  net.IP
 	reader *reader.Reader
 }
 
-// Message represents Netflow v5 decoded data
+// Message is a decoded NetFlow v5 packet: its header and flow records.
 type Message struct {
 	AgentID string
 	Header  PacketHeader
@@ -275,12 +273,13 @@ func (fr *FlowRecord) unmarshal(r *reader.Reader) error {
 	return nil
 }
 
-// NewDecoder constructs a decoder
+// NewDecoder returns a Decoder for the NetFlow v5 payload b received from
+// raddr.
 func NewDecoder(raddr net.IP, b []byte) *Decoder {
 	return &Decoder{raddr, reader.NewReader(b)}
 }
 
-// Decode decodes the flow records
+// Decode parses the packet and returns its flow records.
 func (d *Decoder) Decode() (*Message, error) {
 	var msg = new(Message)
 

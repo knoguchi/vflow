@@ -32,14 +32,14 @@ import (
 	"github.com/knoguchi/vflow/reader"
 )
 
-// Decoder represents IPFIX payload and remote address
+// Decoder decodes one IPFIX message received from a remote exporter.
 type Decoder struct {
 	raddr               net.IP
 	reader              *reader.Reader
 	skipUnknownElements bool
 }
 
-// MessageHeader represents IPFIX message header
+// MessageHeader is the header of an IPFIX message (RFC 7011 section 3.1).
 type MessageHeader struct {
 	Version    uint16 // Version of IPFIX to which this Message conforms
 	Length     uint16 // Total length of the IPFIX Message, measured in octets
@@ -48,14 +48,16 @@ type MessageHeader struct {
 	DomainID   uint32 // A 32-bit id that is locally unique to the Exporting Process
 }
 
-// TemplateHeader represents template fields
+// TemplateHeader is the header of a template record: its template ID and field
+// count (RFC 7011 section 3.4.1).
 type TemplateHeader struct {
 	TemplateID      uint16
 	FieldCount      uint16
 	ScopeFieldCount uint16
 }
 
-// TemplateRecord represents template records
+// TemplateRecord is a template: the field list that describes how data records
+// are laid out.
 type TemplateRecord struct {
 	TemplateID           uint16
 	FieldCount           uint16
@@ -64,28 +66,31 @@ type TemplateRecord struct {
 	ScopeFieldSpecifiers []TemplateFieldSpecifier
 }
 
-// TemplateFieldSpecifier represents field properties
+// TemplateFieldSpecifier describes one field in a template: its information
+// element ID and length.
 type TemplateFieldSpecifier struct {
 	ElementID    uint16
 	Length       uint16
 	EnterpriseNo uint32
 }
 
-// Message represents IPFIX decoded data
+// Message is a decoded IPFIX message: its header, the templates it defines, and
+// its data sets.
 type Message struct {
 	AgentID  string
 	Header   MessageHeader
 	DataSets [][]DecodedField
 }
 
-// DecodedField represents a decoded field
+// DecodedField is one decoded value from a data record.
 type DecodedField struct {
 	ID           uint16
 	Value        any
 	EnterpriseNo uint32
 }
 
-// SetHeader represents set header fields
+// SetHeader is the header of a set in an IPFIX message: its set ID and length
+// (RFC 7011 section 3.3.2).
 type SetHeader struct {
 	SetID  uint16
 	Length uint16
@@ -97,12 +102,15 @@ type nonfatalError struct {
 
 var rpcChan = make(chan RPCRequest, 1)
 
-// NewDecoder constructs a decoder
+// NewDecoder returns a Decoder for the IPFIX payload b received from raddr. If
+// skipUnknownElements is true, fields whose information element is unknown are
+// skipped instead of failing the message.
 func NewDecoder(raddr net.IP, b []byte, skipUnknownElements bool) *Decoder {
 	return &Decoder{raddr, reader.NewReader(b), skipUnknownElements}
 }
 
-// Decode decodes the IPFIX raw data
+// Decode parses the message and returns its records. Data sets that use a
+// template missing from mem are reported as nonfatal errors.
 func (d *Decoder) Decode(mem MemCache) (*Message, error) {
 	var msg = new(Message)
 

@@ -38,7 +38,7 @@ type vFlowServer struct {
 	timestamp int64
 }
 
-// Discovery represents vflow discovery
+// Discovery finds vflow nodes on the local network through multicast.
 type Discovery struct {
 	vFlowServers map[string]vFlowServer
 	mu           sync.RWMutex
@@ -46,7 +46,7 @@ type Discovery struct {
 
 var errMCInterfaceNotAvail = errors.New("multicast interface not available")
 
-// Run starts sending multicast hello packet
+// Run announces this node by sending a multicast hello packet to ip and port.
 func Run(ip, port string) error {
 	tick := time.NewTicker(1 * time.Second)
 
@@ -72,7 +72,8 @@ func Run(ip, port string) error {
 	}
 }
 
-// Listen receives discovery hello packet
+// Listen receives hello packets on ip and port and records the nodes that
+// announce themselves.
 func Listen(ip, port string) (*Discovery, error) {
 	var (
 		conn any
@@ -176,7 +177,7 @@ func (d *Discovery) record(addr net.Addr, laddrs map[string]struct{}) {
 	d.mu.Unlock()
 }
 
-// Nodes returns a slice of available vFlow nodes
+// Nodes returns the addresses of the vflow nodes seen so far.
 func (d *Discovery) Nodes() []string {
 	var servers []string
 

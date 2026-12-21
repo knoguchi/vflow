@@ -41,14 +41,14 @@ import (
 	"gopkg.in/yaml.v2"
 )
 
-// KafkaSegmentio represents kafka producer
+// KafkaSegmentio publishes messages to Kafka with the segmentio client.
 type KafkaSegmentio struct {
 	producer *kafka.Writer
 	config   KafkaSegmentioConfig
 	logger   *log.Logger
 }
 
-// KafkaSegmentioConfig represents kafka configuration
+// KafkaSegmentioConfig holds the Kafka settings used by the segmentio client.
 type KafkaSegmentioConfig struct {
 	run             kafka.WriterConfig
 	Brokers         []string `yaml:"brokers" env:"BROKERS"`

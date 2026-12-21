@@ -26,7 +26,8 @@ import (
 	"fmt"
 )
 
-// Datalink represents layer two IEEE 802.11
+// Datalink is the layer 2 header: source and destination MAC addresses, VLAN
+// ID, and EtherType.
 type Datalink struct {
 	// SrcMAC represents source MAC address
 	SrcMAC string

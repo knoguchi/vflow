@@ -40,7 +40,8 @@ type nonfatalError struct {
 	error
 }
 
-// PacketHeader represents Netflow v9  packet header
+// PacketHeader is the header of a NetFlow v9 export packet (RFC 3954 section
+// 5.1).
 type PacketHeader struct {
 	Version   uint16 // Version of Flow Record format exported in this packet
 	Count     uint16 // The total number of records in the Export Packet
@@ -50,13 +51,14 @@ type PacketHeader struct {
 	SrcID     uint32 // A 32-bit value that identifies the Exporter
 }
 
-// SetHeader represents netflow v9 data flowset id and length
+// SetHeader is the header of a flowset, giving its ID and length.
 type SetHeader struct {
 	FlowSetID uint16 // FlowSet ID value 0:: template, 1:: options template, 255< :: data
 	Length    uint16 // Total length of this FlowSet
 }
 
-// TemplateHeader represents netflow v9 data template id and field count
+// TemplateHeader is the header of a template record: its template ID and field
+// count.
 type TemplateHeader struct {
 	TemplateID     uint16 // Template ID
 	FieldCount     uint16 // Number of fields in this Template Record
@@ -64,13 +66,15 @@ type TemplateHeader struct {
 	OptionScopeLen uint16 // The length in bytes of any options field definitions (Option)
 }
 
-// TemplateFieldSpecifier represents field properties
+// TemplateFieldSpecifier describes one field in a NetFlow v9 template: its
+// element ID and length.
 type TemplateFieldSpecifier struct {
 	ElementID uint16
 	Length    uint16
 }
 
-// TemplateRecord represents template fields
+// TemplateRecord is a NetFlow v9 template: the field list that describes how
+// data records are laid out.
 type TemplateRecord struct {
 	TemplateID           uint16
 	FieldCount           uint16
@@ -79,20 +83,21 @@ type TemplateRecord struct {
 	ScopeFieldSpecifiers []TemplateFieldSpecifier
 }
 
-// DecodedField represents a decoded field
+// DecodedField is one decoded value from a data record.
 type DecodedField struct {
 	ID    uint16
 	Value any
 }
 
-// Decoder represents Netflow payload and remote address
+// Decoder decodes one NetFlow v9 packet received from a remote exporter.
 type Decoder struct {
 	raddr               net.IP
 	reader              *reader.Reader
 	skipUnknownElements bool
 }
 
-// Message represents Netflow decoded data
+// Message is a decoded NetFlow v9 packet: its header, templates, and data
+// records.
 type Message struct {
 	AgentID  string
 	Header   PacketHeader
@@ -383,12 +388,15 @@ func (d *Decoder) decodeData(tr TemplateRecord) ([]DecodedField, error) {
 	return fields, nil
 }
 
-// NewDecoder constructs a decoder
+// NewDecoder returns a Decoder for the NetFlow v9 payload b received from
+// raddr. If skipUnknownElements is true, fields with unknown element IDs are
+// skipped instead of failing the packet.
 func NewDecoder(raddr net.IP, b []byte, skipUnknownElements bool) *Decoder {
 	return &Decoder{raddr, reader.NewReader(b), skipUnknownElements}
 }
 
-// Decode decodes the flow records
+// Decode parses the packet using the templates in mem and returns its records.
+// Data sets whose template is missing from mem are reported as nonfatal errors.
 func (d *Decoder) Decode(mem MemCache) (*Message, error) {
 	var msg = new(Message)
 

@@ -26,7 +26,7 @@ import (
 	"net"
 )
 
-// IPv4Header represents an IPv4 header
+// IPv4Header is an IPv4 header.
 type IPv4Header struct {
 	Version  int    // protocol version
 	TOS      int    // type-of-service
@@ -41,7 +41,7 @@ type IPv4Header struct {
 	Dst      string // destination address
 }
 
-// IPv6Header represents an IPv6 header
+// IPv6Header is an IPv6 header.
 type IPv6Header struct {
 	Version      int    // protocol version
 	TrafficClass int    // traffic class

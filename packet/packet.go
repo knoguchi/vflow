@@ -30,7 +30,7 @@ const (
 	headerProtocolIPv6     uint32 = 12
 )
 
-// Packet represents layer 2,3,4 available info
+// Packet holds the decoded layers of one packet: layer 2, layer 3, and layer 4.
 type Packet struct {
 	L2   Datalink
 	L3   any
@@ -43,12 +43,12 @@ var (
 	errUnknownHeaderProtocol = errors.New("unknown header protocol")
 )
 
-// NewPacket constructs a packet object
+// NewPacket returns an empty Packet.
 func NewPacket() Packet {
 	return Packet{}
 }
 
-// Decoder decodes packet's layers
+// Decoder decodes the layers of data, starting at protocol, and fills in p.
 func (p *Packet) Decoder(data []byte, protocol uint32) (*Packet, error) {
 	var (
 		err error

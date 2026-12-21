@@ -40,7 +40,7 @@ const (
 	SFDataExtRouter = 1002
 )
 
-// FlowSample represents single flow sample
+// FlowSample is a sampled packet: its sampling parameters and records.
 type FlowSample struct {
 	SequenceNo   uint32 // Incremented with each flow sample
 	SourceID     byte   // SourceID for flow backward compatibility
@@ -57,7 +57,7 @@ type FlowSample struct {
 	Records      map[string]Record
 }
 
-// SampledHeader represents sampled header
+// SampledHeader is the raw header of a sampled packet.
 type SampledHeader struct {
 	Protocol     uint32 // (enum SFLHeader_protocol)
 	FrameLength  uint32 // Original length of packet before sampling
@@ -66,7 +66,8 @@ type SampledHeader struct {
 	Header       []byte // Header bytes
 }
 
-// ExtSwitchData represents Extended Switch Data
+// ExtSwitchData is the extended switch record: VLAN information for a sampled
+// packet.
 type ExtSwitchData struct {
 	SrcVlan     uint32 // The 802.1Q VLAN id of incoming frame
 	SrcPriority uint32 // The 802.1p priority of incoming frame
@@ -74,7 +75,8 @@ type ExtSwitchData struct {
 	DstPriority uint32 // The 802.1p priority of outgoing frame
 }
 
-// ExtRouterData represents extended router data
+// ExtRouterData is the extended router record: the next hop for a sampled
+// packet.
 type ExtRouterData struct {
 	NextHop net.IP
 	SrcMask uint32

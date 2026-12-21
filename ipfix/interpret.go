@@ -28,7 +28,8 @@ import (
 	"net"
 )
 
-// Interpret read data fields based on the type - big endian
+// Interpret converts the big-endian bytes in b to a Go value of type t.
+// Unsigned256, basicList, and subTemplateList values are returned as raw bytes.
 func Interpret(b *[]byte, t FieldType) any {
 	if len(*b) < t.minLen() {
 		return *b

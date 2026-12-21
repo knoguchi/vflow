@@ -34,17 +34,16 @@ import (
 
 var shardNo = 32
 
-// MemCache represents templates shards
+// MemCache holds NetFlow v9 templates, split into shards.
 type MemCache []*TemplatesShard
 
-// Data represents template records and
-// updated timestamp
+// Data is a cached set of template records and the time they were last updated.
 type Data struct {
 	Template  TemplateRecord
 	Timestamp int64
 }
 
-// TemplatesShard represents a shard
+// TemplatesShard is one shard of a MemCache.
 type TemplatesShard struct {
 	Templates map[uint32]Data
 	sync.RWMutex
@@ -54,8 +53,8 @@ type memCacheDisk struct {
 	ShardNo int
 }
 
-// GetCache tries to load saved templates
-// otherwise it constructs new empty shards
+// GetCache loads the templates saved in cacheFile. If the file is missing or
+// does not match the shard layout, it returns an empty cache.
 func GetCache(cacheFile string) MemCache {
 	var (
 		mem memCacheDisk
@@ -111,7 +110,7 @@ func (m *MemCache) retrieve(id uint16, addr net.IP, srcID uint32) (TemplateRecor
 	return v.Template, ok
 }
 
-// Dump saves the current templates to hard disk
+// Dump writes the cache to cacheFile so GetCache can restore it.
 func (m MemCache) Dump(cacheFile string) error {
 	b, err := json.Marshal(
 		memCacheDisk{

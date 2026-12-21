@@ -33,7 +33,7 @@ import (
 
 var errUknownMarshalDataType = errors.New("unknown data type to marshal")
 
-// JSONMarshal encodes netflow v9 message
+// JSONMarshal encodes the message as JSON and returns the encoded bytes.
 func (m *Message) JSONMarshal(b *bytes.Buffer) ([]byte, error) {
 	b.WriteString("{")
 

@@ -31,14 +31,14 @@ import (
 	"gopkg.in/yaml.v2"
 )
 
-// NATS represents nats producer
+// NATS publishes messages to a NATS server.
 type NATS struct {
 	connection *nats.Conn
 	config     NATSConfig
 	logger     *log.Logger
 }
 
-// NATSConfig is the struct that holds all configuation for NATS connections
+// NATSConfig holds the settings for the NATS connection.
 type NATSConfig struct {
 	URL string `yaml:"url"`
 }

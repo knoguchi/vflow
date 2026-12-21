@@ -31,14 +31,14 @@ import (
 	"gopkg.in/yaml.v2"
 )
 
-// NSQ represents nsq producer
+// NSQ publishes messages to an NSQ topic.
 type NSQ struct {
 	producer *nsq.Producer
 	config   NSQConfig
 	logger   *log.Logger
 }
 
-// NSQConfig represents NSQ configuration
+// NSQConfig holds the settings for the NSQ connection.
 type NSQConfig struct {
 	Server string `yaml:"server"`
 }

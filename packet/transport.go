@@ -26,7 +26,7 @@ import (
 	"net"
 )
 
-// TCPHeader represents TCP header
+// TCPHeader is a TCP header.
 type TCPHeader struct {
 	SrcPort    int
 	DstPort    int
@@ -35,7 +35,7 @@ type TCPHeader struct {
 	Flags      int
 }
 
-// UDPHeader represents UDP header
+// UDPHeader is a UDP header.
 type UDPHeader struct {
 	SrcPort int
 	DstPort int

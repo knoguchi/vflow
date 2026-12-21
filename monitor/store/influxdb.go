@@ -28,14 +28,14 @@ import (
 	"os"
 )
 
-// InfluxDB represents InfluxDB backend
+// InfluxDB writes metrics to an InfluxDB server.
 type InfluxDB struct {
 	API   string
 	DB    string
 	VHost string
 }
 
-// Netflow ingests flow's stats to InfluxDB
+// Netflow writes flow metrics for hostname to InfluxDB.
 func (i InfluxDB) Netflow(hostname string) error {
 	flow, lastFlow, err := getFlow(i.VHost, hostname)
 	if err != nil {
@@ -105,7 +105,7 @@ func (i InfluxDB) Netflow(hostname string) error {
 	return nil
 }
 
-// System ingests system's stats to InfluxDB
+// System writes system metrics for hostname to InfluxDB.
 func (i InfluxDB) System(hostname string) error {
 	sys := new(Sys)
 	client := NewHTTP()

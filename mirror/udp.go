@@ -27,7 +27,7 @@ import (
 	"net"
 )
 
-// UDP represents UDP header
+// UDP holds the UDP header fields that the mirror sets.
 type UDP struct {
 	SrcPort  int
 	DstPort  int
@@ -35,7 +35,7 @@ type UDP struct {
 	Checksum int
 }
 
-// Marshal returns decoded UDP
+// Marshal encodes the UDP header.
 func (u *UDP) Marshal() []byte {
 	b := make([]byte, UDPHLen)
 

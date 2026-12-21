@@ -33,7 +33,8 @@ import (
 
 var errUknownMarshalDataType = errors.New("unknown data type to marshal")
 
-// JSONMarshal encodes IPFIX message
+// JSONMarshal encodes the message as JSON and returns the encoded bytes. Octet
+// arrays are written as 0x-prefixed hex.
 func (m *Message) JSONMarshal(b *bytes.Buffer) ([]byte, error) {
 	b.WriteString("{")
 

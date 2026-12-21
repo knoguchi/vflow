@@ -37,13 +37,13 @@ const (
 	sFlowDataType
 )
 
-// Packet represents generated packet
+// Packet is a generated test packet.
 type Packet struct {
 	payload []byte
 	length  int
 }
 
-// IPFIX represents IPFIX packet generator
+// IPFIX generates IPFIX packets and sends them to a collector for load testing.
 type IPFIX struct {
 	conn    mirror.Conn
 	ch      chan Packet
@@ -57,7 +57,7 @@ type IPFIX struct {
 	RateLimit int
 }
 
-// SFlow represents SFlow packet generator
+// SFlow generates sFlow packets and sends them to a collector for load testing.
 type SFlow struct {
 	conn    mirror.Conn
 	ch      chan Packet
@@ -70,7 +70,7 @@ type SFlow struct {
 	RateLimit int
 }
 
-// NewIPFIX constructs new IPFIX packet generator
+// NewIPFIX returns a generator that sends IPFIX packets to raddr.
 func NewIPFIX(raddr net.IP) (*IPFIX, error) {
 
 	conn, err := mirror.NewRawConn(raddr)
@@ -88,7 +88,7 @@ func NewIPFIX(raddr net.IP) (*IPFIX, error) {
 	}, nil
 }
 
-// Run starts IPFIX simulator - attacking
+// Run sends IPFIX packets until the socket fails.
 func (i *IPFIX) Run() {
 	var wg sync.WaitGroup
 
@@ -232,7 +232,7 @@ func (i *IPFIX) genPackets(typ int) []Packet {
 	return packets
 }
 
-// NewSFlow constructs SFlow packet generator
+// NewSFlow returns a generator that sends sFlow packets to raddr.
 func NewSFlow(raddr net.IP) (*SFlow, error) {
 
 	conn, err := mirror.NewRawConn(raddr)
@@ -250,7 +250,7 @@ func NewSFlow(raddr net.IP) (*SFlow, error) {
 	}, nil
 }
 
-// Run starts sFlow simulator - attacking
+// Run sends sFlow packets until the socket fails.
 func (s *SFlow) Run() {
 	var wg sync.WaitGroup
 
