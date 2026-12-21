@@ -114,7 +114,7 @@ func mirrorIPFIX(dst net.IP, port int, ch chan IPFIXUDPMsg) error {
 			udp.SetChecksum(msg.raddr.IP, dst, packet[ipHLen:ipHLen+8+pLen])
 		}
 
-		ipfixBuffer.Put(msg.body[:opts.IPFIXUDPSize])
+		putIPFIXBuffer(msg.body)
 
 		if err = conn.Send(packet[0 : ipHLen+8+pLen]); err != nil {
 			return err

@@ -63,6 +63,19 @@ type IPFIXStats struct {
 	Workers        int32
 }
 
+// fitsIPFIXBuffer reports whether a buffer can be reused as an IPFIX read buffer.
+// A buffer with less capacity than the read size would reslice past its end.
+func fitsIPFIXBuffer(body []byte, size int) bool {
+	return cap(body) >= size
+}
+
+// putIPFIXBuffer returns a read buffer to the pool, unless it is too small.
+func putIPFIXBuffer(body []byte) {
+	if fitsIPFIXBuffer(body, opts.IPFIXUDPSize) {
+		ipfixBuffer.Put(body[:opts.IPFIXUDPSize])
+	}
+}
+
 // ipfixWorkers tracks decoding goroutines so shutdown can wait for them.
 var ipfixWorkers sync.WaitGroup
 
@@ -216,7 +229,7 @@ func (i *IPFIX) ipfixWorker(wQuit chan struct{}) {
 LOOP:
 	for {
 
-		ipfixBuffer.Put(msg.body[:opts.IPFIXUDPSize])
+		putIPFIXBuffer(msg.body)
 		buf.Reset()
 
 		select {
