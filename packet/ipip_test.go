@@ -62,3 +62,25 @@ func TestIPIPShortInnerHeader(t *testing.T) {
 		t.Errorf("error = %v, want %v", err, errShortIPIPHeaderLength)
 	}
 }
+
+// A noninitial IPv4 fragment carries fragment data, not a transport header,
+// so the bytes after the inner header must not be read as ports.
+func TestIPIPNoninitialFragmentHasNoPorts(t *testing.T) {
+	inner := innerIPv4(IANAProtoUDP)
+	inner[6], inner[7] = 0x00, 0x10 // fragment offset 16 (non-zero)
+	inner = append(inner, 0x04, 0xd2, 0x00, 0x35, 0x00, 0x08, 0x00, 0x00)
+	p := NewPacket()
+	if _, err := p.Decoder(concatBytes(ipv4Hdr(IANAProtoIPIP), inner), headerProtocolIPv4); err != nil {
+		t.Fatal("unexpected error", err)
+	}
+	h, ok := p.L4.(IPIPHeader)
+	if !ok {
+		t.Fatalf("L4 = %T, want IPIPHeader", p.L4)
+	}
+	if h.InnerFragOff != 16 {
+		t.Errorf("InnerFragOff = %d, want 16", h.InnerFragOff)
+	}
+	if h.SrcPort != 0 || h.DstPort != 0 {
+		t.Errorf("ports = %d->%d, want none for a noninitial fragment", h.SrcPort, h.DstPort)
+	}
+}

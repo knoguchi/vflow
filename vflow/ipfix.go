@@ -145,6 +145,7 @@ func (i *IPFIX) run() {
 	mCache = ipfix.GetCache(opts.IPFIXTplCacheFile)
 	go ipfix.RPC(mCache, &ipfix.RPCConfig{
 		Enabled: opts.IPFIXRPCEnabled,
+		Port:    opts.IPFIXRPCPort,
 		Logger:  logger,
 	})
 

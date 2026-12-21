@@ -77,6 +77,7 @@ type Options struct {
 	// IPFIX options
 	IPFIXEnabled       bool   `yaml:"ipfix-enabled"`
 	IPFIXRPCEnabled    bool   `yaml:"ipfix-rpc-enabled"`
+	IPFIXRPCPort       int    `yaml:"ipfix-rpc-port"`
 	IPFIXPort          int    `yaml:"ipfix-port"`
 	IPFIXAddr          string `yaml:"ipfix-addr"`
 	IPFIXUDPSize       int    `yaml:"ipfix-udp-size"`
@@ -164,6 +165,7 @@ func NewOptions() *Options {
 
 		IPFIXEnabled:       true,
 		IPFIXRPCEnabled:    true,
+		IPFIXRPCPort:       8085,
 		IPFIXPort:          4739,
 		IPFIXUDPSize:       1500,
 		IPFIXWorkers:       200,
@@ -340,6 +342,7 @@ func (opts *Options) flagSet() {
 	// ipfix options
 	flag.BoolVar(&opts.IPFIXEnabled, "ipfix-enabled", opts.IPFIXEnabled, "enable/disable IPFIX listener")
 	flag.BoolVar(&opts.IPFIXRPCEnabled, "ipfix-rpc-enabled", opts.IPFIXRPCEnabled, "enable/disable RPC IPFIX")
+	flag.IntVar(&opts.IPFIXRPCPort, "ipfix-rpc-port", opts.IPFIXRPCPort, "TCP port for IPFIX template RPC (must match on all nodes)")
 	flag.IntVar(&opts.IPFIXPort, "ipfix-port", opts.IPFIXPort, "IPFIX port number")
 	flag.StringVar(&opts.IPFIXAddr, "ipfix-addr", opts.IPFIXAddr, "IPFIX IP address to bind to")
 	flag.IntVar(&opts.IPFIXUDPSize, "ipfix-max-udp-size", opts.IPFIXUDPSize, "IPFIX maximum UDP size")

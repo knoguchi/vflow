@@ -111,11 +111,7 @@ func RPCServer(mCache MemCache, config *RPCConfig) error {
 	if err := srv.Register(NewRPC(mCache)); err != nil {
 		return err
 	}
-	port := config.Port
-	if port == 0 {
-		port = defaultRPCPort
-	}
-	l, err := net.Listen("tcp", ":"+strconv.Itoa(port))
+	l, err := net.Listen("tcp", ":"+strconv.Itoa(rpcPort(config)))
 	if err != nil {
 		return err
 	}
@@ -123,6 +119,19 @@ func RPCServer(mCache MemCache, config *RPCConfig) error {
 	srv.Accept(l)
 
 	return nil
+}
+
+// rpcPort returns the configured RPC port, or the default when unset.
+func rpcPort(config *RPCConfig) int {
+	if config.Port == 0 {
+		return defaultRPCPort
+	}
+	return config.Port
+}
+
+// rpcAddr returns the host:port a peer's RPC server listens on.
+func rpcAddr(host string, config *RPCConfig) string {
+	return net.JoinHostPort(host, strconv.Itoa(rpcPort(config)))
 }
 
 // NewRPCClient initializes a new client connection
@@ -171,7 +180,7 @@ func RPC(m MemCache, config *RPCConfig) {
 		req := <-rpcChan
 
 		for _, rpcServer := range disc.rpcServers() {
-			r, err := NewRPCClient(rpcServer)
+			r, err := dialRPC(rpcAddr(rpcServer, config))
 			if err != nil {
 				config.Logger.Println(err)
 				continue

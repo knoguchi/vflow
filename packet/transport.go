@@ -122,7 +122,8 @@ func decodeIPIP(b []byte) (IPIPHeader, int, error) {
 		InnerDst:      dst.String(),
 	}
 
-	if (h.InnerProtocol == IANAProtoTCP || h.InnerProtocol == IANAProtoUDP) && len(b) >= ihl+4 {
+	// Ports are only present in the initial fragment (offset 0).
+	if (h.InnerProtocol == IANAProtoTCP || h.InnerProtocol == IANAProtoUDP) && h.InnerFragOff == 0 && len(b) >= ihl+4 {
 		h.SrcPort = int(b[ihl])<<8 | int(b[ihl+1])
 		h.DstPort = int(b[ihl+2])<<8 | int(b[ihl+3])
 	}
