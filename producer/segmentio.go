@@ -294,7 +294,7 @@ func bootstrapLookup(endpoint string) ([]string, error) {
 	}
 
 	for _, ip := range addrs {
-		brokers = append(brokers, strings.Join([]string{ip, port}, ":"))
+		brokers = append(brokers, net.JoinHostPort(ip, port))
 	}
 
 	return brokers, err
