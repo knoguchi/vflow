@@ -28,10 +28,21 @@ import (
 	"fmt"
 	"io"
 	"net"
+	"sync/atomic"
 
 	"github.com/knoguchi/vflow/ipfix"
 	"github.com/knoguchi/vflow/reader"
 )
+
+// skippedUnknownElements counts information elements that were skipped because
+// their definition is unknown and skipping is enabled. It is process-wide.
+var skippedUnknownElements atomic.Uint64
+
+// SkippedUnknownElements returns the number of unknown information elements
+// skipped so far.
+func SkippedUnknownElements() uint64 {
+	return skippedUnknownElements.Load()
+}
 
 // nonfatalError marks a decode error that skips one set but keeps decoding.
 // It is a concrete type so the type switch in Decode can tell it apart from
@@ -354,6 +365,7 @@ func (d *Decoder) decodeData(tr TemplateRecord) ([]DecodedField, error) {
 				return nil, nonfatalError{fmt.Errorf("netflow element key (%d) not exist (scope)",
 					tr.ScopeFieldSpecifiers[i].ElementID)}
 			}
+			skippedUnknownElements.Add(1)
 		}
 
 	}
@@ -379,6 +391,7 @@ func (d *Decoder) decodeData(tr TemplateRecord) ([]DecodedField, error) {
 				return nil, nonfatalError{fmt.Errorf("netflow element key (%d) not exist",
 					tr.FieldSpecifiers[i].ElementID)}
 			}
+			skippedUnknownElements.Add(1)
 		}
 
 	}

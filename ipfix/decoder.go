@@ -28,9 +28,20 @@ import (
 	"fmt"
 	"io"
 	"net"
+	"sync/atomic"
 
 	"github.com/knoguchi/vflow/reader"
 )
+
+// skippedUnknownElements counts information elements that were skipped because
+// their definition is unknown and skipping is enabled. It is process-wide.
+var skippedUnknownElements atomic.Uint64
+
+// SkippedUnknownElements returns the number of unknown information elements
+// skipped so far.
+func SkippedUnknownElements() uint64 {
+	return skippedUnknownElements.Load()
+}
 
 // Decoder decodes one IPFIX message received from a remote exporter.
 type Decoder struct {
@@ -557,6 +568,7 @@ func (d *Decoder) decodeData(tr TemplateRecord) ([]DecodedField, error) {
 				return nil, nonfatalError{fmt.Errorf("IPFIX element key (%d) not exist (scope)",
 					tr.ScopeFieldSpecifiers[i].ElementID)}
 			}
+			skippedUnknownElements.Add(1)
 		}
 	}
 
@@ -585,6 +597,7 @@ func (d *Decoder) decodeData(tr TemplateRecord) ([]DecodedField, error) {
 				return nil, nonfatalError{fmt.Errorf("IPFIX element key (%d) not exist",
 					tr.FieldSpecifiers[i].ElementID)}
 			}
+			skippedUnknownElements.Add(1)
 		}
 	}
 
