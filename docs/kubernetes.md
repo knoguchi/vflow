@@ -20,14 +20,14 @@ The Service is `ClusterIP` by default, so exporters outside the cluster cannot r
 
 ## Image
 
-The manifest uses `mehrdadrad/vflow:latest`, which is not built from this repository. To run this version, build the image from the repository root and push it to your registry:
+The manifest's `image:` is a placeholder, `YOUR_REGISTRY/vflow:TAG`. The project does not publish an image, so build this repository and push it to a registry your cluster can pull from:
 
 ```
 docker build -t REGISTRY/vflow:TAG .
 docker push REGISTRY/vflow:TAG
 ```
 
-Then set `image:` in the Deployment to `REGISTRY/vflow:TAG`.
+Then set `image:` in the Deployment to `REGISTRY/vflow:TAG`. `kubectl apply` fails until you do.
 
 ## Configuration
 

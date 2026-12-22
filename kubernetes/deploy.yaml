@@ -54,7 +54,8 @@ spec:
               topologyKey: "kubernetes.io/hostname"
       containers:
         - name: vflow
-          image: mehrdadrad/vflow:latest
+          # Build this repository and push the image to your registry first.
+          image: YOUR_REGISTRY/vflow:TAG
           imagePullPolicy: Always
           ports:
             - containerPort: 4739
