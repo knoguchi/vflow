@@ -112,6 +112,7 @@ func (s *SFlow) run() {
 	if err != nil {
 		logger.Fatal(err)
 	}
+	markBound("sflow")
 
 	atomic.AddInt32(&s.stats.Workers, int32(s.workers))
 	for i := 0; i < s.workers; i++ {

@@ -58,6 +58,8 @@ The vFlow configuration contains the following keys
 |stats-json              | false                          | serve JSON /sys and /flow too                    |
 |stats-http-addr         | *                              | web stats address option at server startup       |
 |stats-http-port         | 8081                           | web stats TCP port                               |
+
+The stats listener also serves `/healthz` (liveness: 200 while the listener runs) and `/readyz` (readiness: 503 until every enabled collector has opened its UDP port, then 200). Both are on `stats-http-port`, so they need `stats-enabled: true`.
 |mq-name                 | kafka                          | [message queues](#message-queues)                |
 |mq-config-file          | /etc/vflow/mq.conf             | message queue config file                        |
 |producer-enabled        | true                           | enable/disable producer message queue            |

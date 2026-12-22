@@ -123,6 +123,7 @@ func (i *IPFIX) run() {
 	if err != nil {
 		logger.Fatal(err)
 	}
+	markBound("ipfix")
 
 	atomic.AddInt32(&i.stats.Workers, int32(i.workers))
 	for n := 0; n < i.workers; n++ {
