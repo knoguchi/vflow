@@ -256,6 +256,13 @@ func decodeFlowSample(r io.ReadSeeker, expanded bool) (*FlowSample, error) {
 		switch rTypeFormat {
 		case SFDataRawHeader:
 			d, frameLength, err := decodeSampledHeader(r)
+			var unparsed unparsedHeaderError
+			if errors.As(err, &unparsed) {
+				// The record is consumed. Keep the sample without its header, so one
+				// packet type we cannot parse does not discard the whole datagram.
+				fs.FrameLength = frameLength
+				break
+			}
 			if err != nil {
 				return fs, err
 			}
@@ -283,8 +290,18 @@ func decodeFlowSample(r io.ReadSeeker, expanded bool) (*FlowSample, error) {
 	return fs, nil
 }
 
+// unparsedHeaderError reports a sampled packet header that was read correctly
+// but whose contents the packet package cannot decode, for example an
+// EtherType it does not handle.
+type unparsedHeaderError struct{ err error }
+
+func (e unparsedHeaderError) Error() string { return e.err.Error() }
+func (e unparsedHeaderError) Unwrap() error { return e.err }
+
 // decodeSampledHeader decodes a raw header record and returns the parsed packet
-// together with the original frame length.
+// together with the original frame length. When the record is read but its
+// packet cannot be decoded, the error is an unparsedHeaderError and the frame
+// length is still returned.
 func decodeSampledHeader(r io.Reader) (*packet.Packet, uint32, error) {
 	var (
 		h   = new(SampledHeader)
@@ -298,7 +315,7 @@ func decodeSampledHeader(r io.Reader) (*packet.Packet, uint32, error) {
 	p := packet.NewPacket()
 	d, err := p.Decoder(h.Header, h.Protocol)
 	if err != nil {
-		return nil, 0, err
+		return nil, h.FrameLength, unparsedHeaderError{err}
 	}
 
 	return d, h.FrameLength, nil

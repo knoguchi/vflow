@@ -183,7 +183,6 @@ func TestDecodeFlowSampleExtRouterIPv6(t *testing.T) {
 }
 
 func TestDecodeFlowSampleErrors(t *testing.T) {
-	unknownProto := new(xdrWriter).u32(99).u32(60).u32(0).u32(4).raw([]byte{1, 2, 3, 4}).buf
 	tooLong := new(xdrWriter).u32(1).u32(1514).u32(0).u32(1501).buf
 	truncatedSwitch := new(xdrWriter).u32(100).u32(3).buf
 
@@ -198,12 +197,6 @@ func TestDecodeFlowSampleErrors(t *testing.T) {
 		// wantPartial is true when the decoder returns the partial sample
 		wantPartial bool
 	}{
-		{
-			name:        "unknown raw header protocol",
-			input:       flowSampleBody(1, sfRecord(SFDataRawHeader, unknownProto)),
-			wantMsg:     "unknown header protocol",
-			wantPartial: true,
-		},
 		{
 			name:        "raw header longer than 1500",
 			input:       flowSampleBody(1, sfRecord(SFDataRawHeader, tooLong)),
