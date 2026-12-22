@@ -27,3 +27,12 @@ set forwarding-options sampling instance ipfix family inet output flow-server 19
 set forwarding-options sampling instance ipfix family inet output flow-server 192.168.0.10 version-ipfix template vflow
 set forwarding-options sampling instance ipfix family inet output inline-jflow source-address 192.168.0.1
 ```
+
+## Sampling rate
+
+vflow does not multiply counts by the sampling rate. Each record is passed on as received, so the sampling rate must be applied downstream.
+
+- IPFIX and NetFlow v9: the sampling interval is information element 34, `samplingInterval`. It is carried in the template, usually as an options record. Multiply a flow's byte and packet counts by it to estimate the real traffic.
+- sFlow: each flow sample has a `SamplingRate` field.
+
+Keeping the raw counts lets you choose the scaling in each consumer. A sum that has already been scaled cannot be turned back into the raw values.
