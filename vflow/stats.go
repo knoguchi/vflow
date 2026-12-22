@@ -24,9 +24,12 @@ package main
 
 import (
 	"encoding/json"
+	"io"
 	"net"
 	"net/http"
 	"runtime"
+	"strings"
+	"sync"
 	"time"
 
 	"github.com/prometheus/client_golang/prometheus"
@@ -145,11 +148,64 @@ func statsExpose(protos []proto) {
 	}
 }
 
-// newStatsMux serves Prometheus metrics at /metrics. When jsonAPI is true it also
-// serves the JSON endpoints /sys and /flow.
+// Collectors call markBound once their UDP listener is open. /readyz waits for
+// every enabled collector to be bound.
+var (
+	boundMu sync.Mutex
+	bound   = map[string]bool{}
+)
+
+func markBound(name string) {
+	boundMu.Lock()
+	defer boundMu.Unlock()
+	bound[name] = true
+}
+
+// unboundCollectors returns the enabled collectors whose listeners are not open yet.
+func unboundCollectors() []string {
+	boundMu.Lock()
+	defer boundMu.Unlock()
+
+	var missing []string
+	for _, c := range []struct {
+		name    string
+		enabled bool
+	}{
+		{"sflow", opts.SFlowEnabled},
+		{"ipfix", opts.IPFIXEnabled},
+		{"netflow5", opts.NetflowV5Enabled},
+		{"netflow9", opts.NetflowV9Enabled},
+	} {
+		if c.enabled && !bound[c.name] {
+			missing = append(missing, c.name)
+		}
+	}
+	return missing
+}
+
+// healthzHandler is the liveness probe: it answers while the stats listener runs.
+func healthzHandler(w http.ResponseWriter, r *http.Request) {
+	io.WriteString(w, "ok\n")
+}
+
+// readyzHandler is the readiness probe: it answers 503 until every enabled
+// collector has its UDP listener open.
+func readyzHandler(w http.ResponseWriter, r *http.Request) {
+	if missing := unboundCollectors(); len(missing) > 0 {
+		w.WriteHeader(http.StatusServiceUnavailable)
+		io.WriteString(w, "not ready: waiting for "+strings.Join(missing, ", ")+"\n")
+		return
+	}
+	io.WriteString(w, "ready\n")
+}
+
+// newStatsMux serves Prometheus metrics at /metrics and the probes /healthz and
+// /readyz. When jsonAPI is true it also serves the JSON endpoints /sys and /flow.
 func newStatsMux(protos []proto, jsonAPI bool) *http.ServeMux {
 	mux := http.NewServeMux()
 	mux.Handle("/metrics", promhttp.Handler())
+	mux.HandleFunc("/healthz", healthzHandler)
+	mux.HandleFunc("/readyz", readyzHandler)
 	if jsonAPI {
 		mux.HandleFunc("/sys", statsSysHandler)
 		mux.HandleFunc("/flow", statsFlowHandler(protos))
