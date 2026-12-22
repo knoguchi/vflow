@@ -65,12 +65,7 @@ jobs:
           CGO_ENABLED: "0"
         run: go build -o vflow.exe ./vflow
 
-      - name: Vet
+      - name: Vet (also type-checks test files)
         env:
           GOOS: windows
         run: go vet ./...
-
-      - name: Compile tests
-        env:
-          GOOS: windows
-        run: go test -count=1 -run '^$' ./...
