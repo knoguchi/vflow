@@ -54,6 +54,7 @@ type FlowSample struct {
 	OutputFormat uint32 // OutputFormat (expanded)
 	Output       uint32 // SNMP ifIndex of input interface
 	RecordsNo    uint32 // Number of records to follow
+	FrameLength  uint32 // Original length of the sampled packet, from its raw header record (0 if none)
 	Records      map[string]Record
 }
 
@@ -254,11 +255,12 @@ func decodeFlowSample(r io.ReadSeeker, expanded bool) (*FlowSample, error) {
 
 		switch rTypeFormat {
 		case SFDataRawHeader:
-			d, err := decodeSampledHeader(r)
+			d, frameLength, err := decodeSampledHeader(r)
 			if err != nil {
 				return fs, err
 			}
 			fs.Records["RawHeader"] = d
+			fs.FrameLength = frameLength
 		case SFDataExtSwitch:
 			d, err := decodeExtSwitchData(r)
 			if err != nil {
@@ -281,23 +283,25 @@ func decodeFlowSample(r io.ReadSeeker, expanded bool) (*FlowSample, error) {
 	return fs, nil
 }
 
-func decodeSampledHeader(r io.Reader) (*packet.Packet, error) {
+// decodeSampledHeader decodes a raw header record and returns the parsed packet
+// together with the original frame length.
+func decodeSampledHeader(r io.Reader) (*packet.Packet, uint32, error) {
 	var (
 		h   = new(SampledHeader)
 		err error
 	)
 
 	if err = h.unmarshal(r); err != nil {
-		return nil, err
+		return nil, 0, err
 	}
 
 	p := packet.NewPacket()
 	d, err := p.Decoder(h.Header, h.Protocol)
 	if err != nil {
-		return nil, err
+		return nil, 0, err
 	}
 
-	return d, nil
+	return d, h.FrameLength, nil
 }
 
 func decodeExtSwitchData(r io.Reader) (*ExtSwitchData, error) {
