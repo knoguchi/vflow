@@ -30,8 +30,15 @@ import (
 
 // Interpret converts the big-endian bytes in b to a Go value of type t.
 // Unsigned256, basicList, and subTemplateList values are returned as raw bytes.
+//
+// An unsigned integer or timestamp shorter than its type is a reduced-size
+// encoding (RFC 7011 section 6.2, also used by NetFlow v9 fields with a
+// non-default length). Its bytes are zero-extended to the type's width.
 func Interpret(b *[]byte, t FieldType) any {
 	if len(*b) < t.minLen() {
+		if v, ok := reducedUnsigned(*b, t); ok {
+			return v
+		}
 		return *b
 	}
 
@@ -72,6 +79,34 @@ func Interpret(b *[]byte, t FieldType) any {
 		return *b
 	}
 	return *b
+}
+
+// reducedUnsigned decodes a reduced-size unsigned value of type t. It reports
+// false when t is not an unsigned integer or timestamp, or b is empty or wider
+// than 8 bytes.
+func reducedUnsigned(b []byte, t FieldType) (any, bool) {
+	if len(b) == 0 || len(b) > 8 {
+		return nil, false
+	}
+	var v uint64
+	for _, c := range b {
+		v = v<<8 | uint64(c)
+	}
+	switch t {
+	case Uint8:
+		return uint8(v), true
+	case Uint16:
+		return uint16(v), true
+	case Uint32:
+		return uint32(v), true
+	case Uint64:
+		return v, true
+	case DateTimeSeconds:
+		return uint32(v), true
+	case DateTimeMilliseconds, DateTimeMicroseconds, DateTimeNanoseconds:
+		return v, true
+	}
+	return nil, false
 }
 
 func (t FieldType) minLen() int {

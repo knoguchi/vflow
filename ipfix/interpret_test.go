@@ -37,7 +37,12 @@ func TestInterpret(t *testing.T) {
 		{"datetime nanoseconds", DateTimeNanoseconds, []byte{0, 0, 0, 0, 0, 0, 0, 7}, uint64(7)},
 		{"unknown returns raw", Unknown, []byte{1, 2, 3}, []byte{1, 2, 3}},
 		{"octet array returns raw", OctetArray, []byte{0xab, 0xcd}, []byte{0xab, 0xcd}},
-		{"short uint32 returns raw", Uint32, []byte{1, 2}, []byte{1, 2}},
+		{"reduced uint32 is zero-extended", Uint32, []byte{1, 2}, uint32(0x0102)},
+		{"reduced uint64 is zero-extended", Uint64, []byte{0x12, 0x34, 0x56}, uint64(0x123456)},
+		{"reduced uint16 is zero-extended", Uint16, []byte{7}, uint16(7)},
+		{"reduced datetime seconds", DateTimeSeconds, []byte{1, 0}, uint32(256)},
+		{"empty uint32 returns raw", Uint32, []byte{}, []byte{}},
+		{"reduced signed int is not extended", Int32, []byte{0xff, 0xfe}, []byte{0xff, 0xfe}},
 		{"short ipv6 returns raw", Ipv6Address, []byte{1, 2, 3, 4}, []byte{1, 2, 3, 4}},
 		{"short mac returns raw", MacAddress, []byte{1}, []byte{1}},
 	}
