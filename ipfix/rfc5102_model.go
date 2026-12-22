@@ -644,6 +644,32 @@ var InfoModel = IANAInfoModel{
 	ElementKey{0, 489}: InfoElementEntry{FieldID: 489, Name: "bgpLargeCommunity", Type: FieldTypes["octetArray"]},
 	ElementKey{0, 490}: InfoElementEntry{FieldID: 490, Name: "bgpSourceLargeCommunityList", Type: FieldTypes["basicList"]},
 	ElementKey{0, 491}: InfoElementEntry{FieldID: 491, Name: "bgpDestinationLargeCommunityList", Type: FieldTypes["basicList"]},
+	// RFC 9487 (Segment Routing over IPv6 header).
+	ElementKey{0, 492}: InfoElementEntry{FieldID: 492, Name: "srhFlagsIPv6", Type: FieldTypes["unsigned8"]},
+	ElementKey{0, 493}: InfoElementEntry{FieldID: 493, Name: "srhTagIPv6", Type: FieldTypes["unsigned16"]},
+	ElementKey{0, 494}: InfoElementEntry{FieldID: 494, Name: "srhSegmentIPv6", Type: FieldTypes["ipv6Address"]},
+	ElementKey{0, 495}: InfoElementEntry{FieldID: 495, Name: "srhActiveSegmentIPv6", Type: FieldTypes["ipv6Address"]},
+	ElementKey{0, 496}: InfoElementEntry{FieldID: 496, Name: "srhSegmentIPv6BasicList", Type: FieldTypes["basicList"]},
+	ElementKey{0, 497}: InfoElementEntry{FieldID: 497, Name: "srhSegmentIPv6ListSection", Type: FieldTypes["octetArray"]},
+	ElementKey{0, 498}: InfoElementEntry{FieldID: 498, Name: "srhSegmentsIPv6Left", Type: FieldTypes["unsigned8"]},
+	ElementKey{0, 499}: InfoElementEntry{FieldID: 499, Name: "srhIPv6Section", Type: FieldTypes["octetArray"]},
+	ElementKey{0, 500}: InfoElementEntry{FieldID: 500, Name: "srhIPv6ActiveSegmentType", Type: FieldTypes["unsigned8"]},
+	ElementKey{0, 501}: InfoElementEntry{FieldID: 501, Name: "srhSegmentIPv6LocatorLength", Type: FieldTypes["unsigned8"]},
+	ElementKey{0, 502}: InfoElementEntry{FieldID: 502, Name: "srhSegmentIPv6EndpointBehavior", Type: FieldTypes["unsigned16"]},
+	// RFC 9951 (path delay metrics).
+	ElementKey{0, 530}: InfoElementEntry{FieldID: 530, Name: "pathDelayMeanDeltaMicroseconds", Type: FieldTypes["unsigned32"]},
+	ElementKey{0, 531}: InfoElementEntry{FieldID: 531, Name: "pathDelayMinDeltaMicroseconds", Type: FieldTypes["unsigned32"]},
+	ElementKey{0, 532}: InfoElementEntry{FieldID: 532, Name: "pathDelayMaxDeltaMicroseconds", Type: FieldTypes["unsigned32"]},
+	ElementKey{0, 533}: InfoElementEntry{FieldID: 533, Name: "pathDelaySumDeltaMicroseconds", Type: FieldTypes["unsigned64"]},
+	// GTP-U elements 505-510 come from draft-voyersriram-opsawg-ipfix-gtpu-05, an
+	// individual Internet-Draft, not an RFC. The IDs, names, and types may change if
+	// the draft changes; check the IANA IPFIX registry before relying on them.
+	ElementKey{0, 505}: InfoElementEntry{FieldID: 505, Name: "gtpuFlags", Type: FieldTypes["unsigned8"]},
+	ElementKey{0, 506}: InfoElementEntry{FieldID: 506, Name: "gtpuMsgType", Type: FieldTypes["unsigned8"]},
+	ElementKey{0, 507}: InfoElementEntry{FieldID: 507, Name: "gtpuTEid", Type: FieldTypes["unsigned32"]},
+	ElementKey{0, 508}: InfoElementEntry{FieldID: 508, Name: "gtpuSequenceNum", Type: FieldTypes["unsigned16"]},
+	ElementKey{0, 509}: InfoElementEntry{FieldID: 509, Name: "gtpuQFI", Type: FieldTypes["unsigned8"]},
+	ElementKey{0, 510}: InfoElementEntry{FieldID: 510, Name: "gtpuPduType", Type: FieldTypes["unsigned8"]},
 }
 
 // LoadExtElements loads the elements listed in the ipfix.elements file under
