@@ -535,6 +535,7 @@ func (d *Decoder) getDataLength(fieldSpecifierLen uint16) (uint16, error) {
 
 func (d *Decoder) decodeData(tr TemplateRecord) ([]DecodedField, error) {
 	var (
+		skipped    int
 		fields     []DecodedField
 		err        error
 		b          []byte
@@ -569,6 +570,7 @@ func (d *Decoder) decodeData(tr TemplateRecord) ([]DecodedField, error) {
 					tr.ScopeFieldSpecifiers[i].ElementID)}
 			}
 			skippedUnknownElements.Add(1)
+			skipped++
 		}
 	}
 
@@ -598,10 +600,19 @@ func (d *Decoder) decodeData(tr TemplateRecord) ([]DecodedField, error) {
 					tr.FieldSpecifiers[i].ElementID)}
 			}
 			skippedUnknownElements.Add(1)
+			skipped++
 		}
 	}
 
 	if len(fields) == 0 {
+		if skipped > 0 {
+			// Every field was skipped as unknown. Report this record as nonfatal so
+			// the rest of the message is still decoded.
+			return nil, nonfatalError{fmt.Errorf("%s IPFIX data record has no known elements",
+				d.raddr.String())}
+		}
+		// A template with no fields describes zero-length records, which would
+		// never end the set. Keep this fatal.
 		return nil, fmt.Errorf("failed to decodeData")
 	}
 

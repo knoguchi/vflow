@@ -499,7 +499,9 @@ func (d *Decoder) decodeSet(mem MemCache, msg *Message) error {
 					)}
 					break
 				}
-				msg.DataSets = append(msg.DataSets, data)
+				if len(data) > 0 {
+					msg.DataSets = append(msg.DataSets, data)
+				}
 			}
 		}
 	}
