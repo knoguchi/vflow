@@ -63,8 +63,8 @@ The IPFIX data decodes to JSON format and IDs are [IANA IPFIX element ID](http:/
 ```
 
 ## Supported platform
-- Linux
-- Windows
+- Linux: all features, including traffic mirroring.
+- Windows: the binary builds and runs the collectors. Traffic mirroring (`mirror`) is not available and returns an error.
 
 ## Build
 Given that the Go Language compiler is installed, you can build it with:

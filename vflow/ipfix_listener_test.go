@@ -97,21 +97,34 @@ func TestIPFIXShutdownStopsListener(t *testing.T) {
 	// It sends after a delay, so a shutdown that closes the MQ channel without
 	// waiting for it panics here.
 	workerDone := make(chan struct{})
+	release := make(chan struct{})
 	ipfixWorkers.Go(func() {
 		defer close(workerDone)
 		<-ipfixUDPCh
-		time.Sleep(50 * time.Millisecond)
+		<-release
 		select {
 		case ipfixMQCh <- []byte("late"):
 		default:
 		}
 	})
 
-	i.shutdown()
+	shutdownDone := make(chan struct{})
+	go func() {
+		i.shutdown()
+		close(shutdownDone)
+	}()
+	waitFor(t, "ipfix shutdown to start", func() bool { return i.stop.Load() })
+	close(release)
+
+	select {
+	case <-shutdownDone:
+	case <-time.After(5 * time.Second):
+		t.Fatal("shutdown did not return")
+	}
 	select {
 	case <-workerDone:
-	case <-time.After(5 * time.Second):
-		t.Fatal("worker did not finish")
+	default:
+		t.Error("shutdown returned while the worker was still running")
 	}
 	waitClosed(t, ipfixMQCh)
 	select {

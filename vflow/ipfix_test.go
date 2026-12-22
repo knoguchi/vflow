@@ -56,19 +56,16 @@ func TestMirrorIPFIX(t *testing.T) {
 	case <-time.After(500 * time.Millisecond):
 	}
 
-	go func() {
-		b := make([]byte, 1500)
-		laddr := &net.UDPAddr{
-			IP:   net.ParseIP("127.0.0.1"),
-			Port: 10024,
-		}
+	// Bind the listener before the mirror sends, so no start-up delay is needed.
+	laddr := &net.UDPAddr{IP: net.ParseIP("127.0.0.1"), Port: 10024}
+	conn, err := net.ListenUDP("udp", laddr)
+	if err != nil {
+		t.Fatal("unexpected error", err)
+	}
 
-		conn, err := net.ListenUDP("udp", laddr)
-		if err != nil {
-			t.Error("unexpected error", err)
-			return
-		}
+	go func() {
 		defer conn.Close()
+		b := make([]byte, 1500)
 
 		n, raddr, err := conn.ReadFrom(b)
 		if err != nil {
@@ -87,8 +84,6 @@ func TestMirrorIPFIX(t *testing.T) {
 			raddr: &net.UDPAddr{IP: net.ParseIP(host)},
 		}
 	}()
-
-	time.Sleep(2 * time.Second)
 
 	body := []byte("hello")
 
