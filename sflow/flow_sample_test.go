@@ -132,6 +132,9 @@ func TestDecodeFlowSampleRawHeader(t *testing.T) {
 	if err != nil {
 		t.Fatal("unexpected error", err)
 	}
+	if fs.FrameLength != 1514 {
+		t.Errorf("FrameLength = %d, want 1514", fs.FrameLength)
+	}
 	p, ok := fs.Records["RawHeader"].(*packet.Packet)
 	if !ok {
 		t.Fatalf("RawHeader = %T, want *packet.Packet", fs.Records["RawHeader"])
