@@ -35,6 +35,7 @@ Limits:
 ## Documentation
 - [Architecture](/docs/design.md).
 - [Configuration](/docs/config.md).
+- [Running on Kubernetes](/docs/kubernetes.md).
 - [Quick Start](/docs/quick_start_nsq.md).
 - [JUNOS Integration](/docs/junos_integration.md).
 - [Monitoring](/monitor/README.md).
@@ -92,8 +93,10 @@ service vflow start
 
 ## Kubernetes
 ```
-kubectl apply -f https://github.com/knoguchi/vflow/blob/master/kubernetes/deploy.yaml
+kubectl apply -f https://raw.githubusercontent.com/knoguchi/vflow/master/kubernetes/deploy.yaml
 ```
+
+See [Running on Kubernetes](/docs/kubernetes.md) for ports, the image, and probes.
 
 ## Docker
 ```
