@@ -267,7 +267,9 @@ func (d *Discovery) mConn() error {
 func (d *Discovery) receiverV4() {
 	var b = make([]byte, 1500)
 
+	d.mu.Lock()
 	d.vFlowServers = make(map[string]vFlowServer, 10)
+	d.mu.Unlock()
 	conn := d.conn.(*ipv4.PacketConn)
 	laddrs, err := getLocalIPs()
 	if err != nil {
@@ -312,7 +314,9 @@ func (d *Discovery) startV4() {
 func (d *Discovery) receiverV6() {
 	var b = make([]byte, 1500)
 
+	d.mu.Lock()
 	d.vFlowServers = make(map[string]vFlowServer, 10)
+	d.mu.Unlock()
 	conn := d.conn.(*ipv6.PacketConn)
 	laddrs, err := getLocalIPs()
 	if err != nil {

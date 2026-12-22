@@ -316,11 +316,9 @@ func TestVFlowDiscovery(t *testing.T) {
 }
 
 // waitForServers polls rpcServers until host shows up or the deadline passes.
-// The initial sleep lets the receiver goroutine finish its setup before the
-// first locked read of the server map.
+// waitForServers polls until the discovery receiver has recorded host.
 func waitForServers(t *testing.T, d *Discovery, host string) {
 	t.Helper()
-	time.Sleep(50 * time.Millisecond)
 	deadline := time.Now().Add(2 * time.Second)
 	for time.Now().Before(deadline) {
 		if slices.Contains(d.rpcServers(), host) {

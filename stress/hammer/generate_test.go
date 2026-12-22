@@ -11,6 +11,7 @@ import (
 	"github.com/knoguchi/vflow/mirror"
 	"github.com/knoguchi/vflow/sflow"
 
+	"github.com/prometheus/client_golang/prometheus/testutil"
 	"golang.org/x/net/ipv4"
 )
 
@@ -282,17 +283,40 @@ func TestIPFIXRunStartsAllSenders(t *testing.T) {
 	g.RateLimit = 100
 	g.Tick = time.Hour
 	g.MaxRouter = 3
+	before := ipfixSent(g)
 	go g.Run()
 
-	// Run sleeps one second before starting the data sender.
-	time.Sleep(1200 * time.Millisecond)
+	waitUntil(t, "ipfix sender to start", func() bool { return ipfixSent(g) > before })
 }
 
 func TestSFlowRunStartsSender(t *testing.T) {
 	s := newTestSFlow(net.ParseIP("10.0.0.1"))
 	s.RateLimit = 100
 	s.MaxRouter = 3
+	before := sflowSent(s)
 	go s.Run()
 
-	time.Sleep(100 * time.Millisecond)
+	waitUntil(t, "sflow sender to start", func() bool { return sflowSent(s) > before })
+}
+
+// ipfixSent counts the packets the IPFIX sender has handled, sent or failed.
+func ipfixSent(g *IPFIX) float64 {
+	return testutil.ToFloat64(g.metrics.sendOK) + testutil.ToFloat64(g.metrics.sendErr)
+}
+
+// sflowSent counts the packets the sFlow sender has handled, sent or failed.
+func sflowSent(s *SFlow) float64 {
+	return testutil.ToFloat64(s.metrics.sendOK) + testutil.ToFloat64(s.metrics.sendErr)
+}
+
+// waitUntil polls cond until it is true or five seconds pass.
+func waitUntil(t *testing.T, what string, cond func() bool) {
+	t.Helper()
+	deadline := time.Now().Add(5 * time.Second)
+	for !cond() {
+		if time.Now().After(deadline) {
+			t.Fatalf("timed out waiting for %s", what)
+		}
+		time.Sleep(time.Millisecond)
+	}
 }
