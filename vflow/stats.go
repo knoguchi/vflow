@@ -35,6 +35,9 @@ import (
 	"github.com/prometheus/client_golang/prometheus"
 	"github.com/prometheus/client_golang/prometheus/promauto"
 	"github.com/prometheus/client_golang/prometheus/promhttp"
+
+	"github.com/knoguchi/vflow/ipfix"
+	netflow9 "github.com/knoguchi/vflow/netflow/v9"
 )
 
 var startTime = time.Now().Unix()
@@ -223,6 +226,13 @@ func promCounterDecoded(p any) {
 			func() float64 {
 				return float64(flow.status().DecodedCount)
 			})
+		promauto.NewCounterFunc(prometheus.CounterOpts{
+			Name: "vflow_ipfix_skipped_unknown_elements",
+			Help: "Information elements skipped because their definition is unknown",
+		},
+			func() float64 {
+				return float64(ipfix.SkippedUnknownElements())
+			})
 	case *SFlow:
 		promauto.NewCounterFunc(prometheus.CounterOpts{
 			Name: "vflow_sflow_decoded_packets",
@@ -246,6 +256,13 @@ func promCounterDecoded(p any) {
 		},
 			func() float64 {
 				return float64(flow.status().DecodedCount)
+			})
+		promauto.NewCounterFunc(prometheus.CounterOpts{
+			Name: "vflow_netflowv9_skipped_unknown_elements",
+			Help: "Information elements skipped because their definition is unknown",
+		},
+			func() float64 {
+				return float64(netflow9.SkippedUnknownElements())
 			})
 	}
 }
