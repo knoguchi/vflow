@@ -19,6 +19,8 @@
 //: limitations under the License.
 //: ----------------------------------------------------------------------------
 
+//go:build !windows
+
 package main
 
 import (

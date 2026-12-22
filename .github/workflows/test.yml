@@ -46,3 +46,31 @@ jobs:
 
       - name: Build
         run: make build
+
+  windows:
+    name: Windows build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+
+      - name: Build vflow.exe
+        env:
+          GOOS: windows
+          CGO_ENABLED: "0"
+        run: go build -o vflow.exe ./vflow
+
+      - name: Vet
+        env:
+          GOOS: windows
+        run: go vet ./...
+
+      - name: Compile tests
+        env:
+          GOOS: windows
+        run: go test -count=1 -run '^$' ./...
