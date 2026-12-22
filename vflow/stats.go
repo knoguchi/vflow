@@ -117,37 +117,9 @@ func statsFlowHandler(protos []proto) http.HandlerFunc {
 	}
 }
 
-func statsExpose(protos []proto) {
-	if !opts.StatsEnabled {
-		return
-	}
-
-	if opts.StatsFormat != "prometheus" {
-		statsRest(protos)
-	} else {
-		statsPrometheus(protos)
-	}
-}
-
-// newStatsMux routes the REST stats endpoints
-func newStatsMux(protos []proto) *http.ServeMux {
-	mux := http.NewServeMux()
-	mux.HandleFunc("/sys", statsSysHandler)
-	mux.HandleFunc("/flow", statsFlowHandler(protos))
-	return mux
-}
-
-func statsRest(protos []proto) {
-	logger.Println("starting stats http server ...")
-
-	addr := net.JoinHostPort(opts.StatsHTTPAddr, opts.StatsHTTPPort)
-	err := http.ListenAndServe(addr, newStatsMux(protos))
-	if err != nil {
-		logger.Fatal(err)
-	}
-}
-
-func statsPrometheus(protos []proto) {
+// registerPromCollectors registers the Prometheus metrics for each protocol.
+// Call it once at startup: registration is global and panics on duplicates.
+func registerPromCollectors(protos []proto) {
 	for _, p := range protos {
 		promCounterDecoded(p)
 		promCounterMQError(p)
@@ -157,12 +129,32 @@ func statsPrometheus(protos []proto) {
 		promGaugeWorkers(p)
 		promGaugeUDPMirrorQueue(p)
 	}
+}
 
-	logger.Println("starting prometheus http server ...")
+func statsExpose(protos []proto) {
+	if !opts.StatsEnabled {
+		return
+	}
+
+	logger.Println("starting stats http server ...")
 
 	addr := net.JoinHostPort(opts.StatsHTTPAddr, opts.StatsHTTPPort)
-	http.Handle("/metrics", promhttp.Handler())
-	http.ListenAndServe(addr, nil)
+	err := http.ListenAndServe(addr, newStatsMux(protos, opts.StatsJSON))
+	if err != nil {
+		logger.Fatal(err)
+	}
+}
+
+// newStatsMux serves Prometheus metrics at /metrics. When jsonAPI is true it also
+// serves the JSON endpoints /sys and /flow.
+func newStatsMux(protos []proto, jsonAPI bool) *http.ServeMux {
+	mux := http.NewServeMux()
+	mux.Handle("/metrics", promhttp.Handler())
+	if jsonAPI {
+		mux.HandleFunc("/sys", statsSysHandler)
+		mux.HandleFunc("/flow", statsFlowHandler(protos))
+	}
+	return mux
 }
 
 func promCounterDecoded(p any) {

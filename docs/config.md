@@ -55,7 +55,7 @@ The vFlow configuration contains the following keys
 |netflow9-skip-unknown   | false                          | enable/disable skipping of unknown elements      |
 |dynamic-workers         | true                           | enable/disable dynamic workers feature           |
 |stats-enabled           | true                           | enable/disable web stats listener                |
-|stats-format            | prometheus                     | set prometheus or restful format                 |
+|stats-json              | false                          | also serve JSON /sys and /flow endpoints; /metrics is always served |
 |stats-http-addr         | *                              | web stats address option at server startup       |
 |stats-http-port         | 8081                           | web stats TCP port                               |
 |mq-name                 | kafka                          | [message queues](#message-queues)                |
