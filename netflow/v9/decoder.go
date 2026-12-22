@@ -473,8 +473,19 @@ func (d *Decoder) decodeSet(mem MemCache, msg *Message) error {
 		} else {
 			// Data set
 			var data []DecodedField
+			before := d.reader.ReadCount()
 			data, err = d.decodeData(tr)
 			if err == nil {
+				if d.reader.ReadCount() == before {
+					// A template whose fields add up to zero bytes yields records
+					// that consume nothing, so the loop would never end. Stop here;
+					// the leftover bytes of the set are skipped below.
+					err = nonfatalError{fmt.Errorf("%s netflow v9 template id# %d has zero-length records",
+						d.raddr.String(),
+						setHeader.FlowSetID,
+					)}
+					break
+				}
 				msg.DataSets = append(msg.DataSets, data)
 			}
 		}
