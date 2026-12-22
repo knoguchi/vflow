@@ -20,8 +20,9 @@ vFlow implements these standards and formats:
 
 | Protocol | Standard | Notes |
 |---|---|---|
-| IPFIX | [RFC 7011](https://www.rfc-editor.org/rfc/rfc7011) (protocol), [RFC 7012](https://www.rfc-editor.org/rfc/rfc7012) (information elements), [RFC 5102](https://www.rfc-editor.org/rfc/rfc5102) (information model) | Templates, options templates, variable-length fields, enterprise elements |
+| IPFIX | [RFC 7011](https://www.rfc-editor.org/rfc/rfc7011) (protocol), [RFC 7012](https://www.rfc-editor.org/rfc/rfc7012) (information elements), [RFC 5102](https://www.rfc-editor.org/rfc/rfc5102) (information model) | Templates, options templates, variable-length fields, enterprise elements loaded from an `ipfix.elements` file |
 | IPFIX | [RFC 9710](https://www.rfc-editor.org/rfc/rfc9710), [RFC 9740](https://www.rfc-editor.org/rfc/rfc9740), [RFC 9870](https://www.rfc-editor.org/rfc/rfc9870) | IANA registry fixes; IPv6 extension header and TCP option elements (513–524); UDP option elements (525–529) |
+| IPFIX | [RFC 9487](https://www.rfc-editor.org/rfc/rfc9487) (SRv6 SRH elements, 492–502); [RFC 9951](https://www.rfc-editor.org/rfc/rfc9951) (path delay elements, 530–533); GTP-U elements 505–510 from [draft-voyersriram-opsawg-ipfix-gtpu](https://datatracker.ietf.org/doc/draft-voyersriram-opsawg-ipfix-gtpu/) | GTP-U is an individual Internet-Draft, not an RFC, and its element IDs and types may change |
 | NetFlow v9 | [RFC 3954](https://www.rfc-editor.org/rfc/rfc3954) (informational) | Templates and options templates |
 | NetFlow v5 | Cisco NetFlow v5 export format (no RFC) | Fixed-format records |
 | sFlow v5 | [sFlow Version 5 specification](https://sflow.org/developers/specifications.php) | Flow samples (raw packet header, extended switch, extended router) and counter samples (generic, Ethernet, Token Ring, VG, VLAN, processor); expanded sample formats (types 3 and 4) |
@@ -29,6 +30,7 @@ vFlow implements these standards and formats:
 Limits:
 - The sFlow vendor and extended records not listed above are skipped, not decoded.
 - Structured fields (`basicList`, `subTemplateList`) and 256-bit flag sets (`unsigned256`) are exported as raw hex (`0x...`), not parsed.
+- IPFIX information elements 503, 504, 511, and 512 (Cisco, no RFC or public draft) are not in the element table.
 
 ## Documentation
 - [Architecture](/docs/design.md).
