@@ -11,7 +11,7 @@ High-performance, scalable and reliable IPFIX, sFlow and Netflow collector (writ
 - **Track templates**: IPFIX and NetFlow v9 templates are cached on disk. IPFIX templates can also be fetched from other nodes over RPC when missing locally.
 - **Produce** decoded records to Apache Kafka, NSQ, NATS and HTTP endpoints.
 - **Replicate** IPFIX and sFlow packets to third-party collectors.
-- **Monitor** with Prometheus metrics and a RESTful stats endpoint.
+- **Monitor** with Prometheus metrics at `/metrics`, and an optional JSON stats API (`stats-json`).
 
 ![Alt text](/docs/imgs/vflow.gif?raw=true "vFlow")
 

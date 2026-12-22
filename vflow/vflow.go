@@ -67,6 +67,9 @@ func main() {
 		}(p)
 	}
 
+	if opts.StatsEnabled {
+		registerPromCollectors(protos)
+	}
 	go statsExpose(protos)
 
 	<-signalCh

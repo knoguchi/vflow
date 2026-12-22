@@ -5,9 +5,9 @@ info:
   description: |
     Read-only JSON API for vFlow runtime statistics. It is served by the
     stats listener, which is enabled by default (`stats-enabled: true`) on
-    `stats-http-port` (default 8081). It is only served when `stats-format`
-    is not `prometheus`. With the default `stats-format: prometheus`, the
-    listener serves Prometheus metrics at `/metrics` instead.
+    `stats-http-port` (default 8081). It is only served when `stats-json` is
+    `true`, which is off by default. Prometheus metrics are always served at
+    `/metrics` on the same port.
 
     Field names are the Go struct field names. The API has no authentication.
     Expose the port only to trusted networks.

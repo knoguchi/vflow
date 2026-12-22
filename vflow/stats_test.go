@@ -97,7 +97,7 @@ func TestStatsFlowHandlerNoProtos(t *testing.T) {
 }
 
 func TestNewStatsMuxRoutes(t *testing.T) {
-	srv := httptest.NewServer(newStatsMux([]proto{&SFlow{stats: SFlowStats{UDPCount: 9}}}))
+	srv := httptest.NewServer(newStatsMux([]proto{&SFlow{stats: SFlowStats{UDPCount: 9}}}, true))
 	defer srv.Close()
 
 	for _, path := range []string{"/sys", "/flow"} {
@@ -138,7 +138,7 @@ func TestStatsExposeRestServesOverHTTP(t *testing.T) {
 	l.Close()
 
 	opts.StatsEnabled = true
-	opts.StatsFormat = "rest"
+	opts.StatsJSON = true
 	opts.StatsHTTPAddr = "127.0.0.1"
 	opts.StatsHTTPPort = strconv.Itoa(port)
 
