@@ -28,7 +28,7 @@ CREATE TABLE IF NOT EXISTS vflow.ipfix_flows
 )
 ENGINE = MergeTree
 ORDER BY (device, time)
-TTL time + INTERVAL 30 DAY;
+TTL time + INTERVAL 1 DAY;
 
 CREATE MATERIALIZED VIEW IF NOT EXISTS vflow.ipfix_flows_mv TO vflow.ipfix_flows AS
 SELECT

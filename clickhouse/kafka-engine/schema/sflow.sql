@@ -25,7 +25,7 @@ CREATE TABLE IF NOT EXISTS vflow.sflow_samples
 )
 ENGINE = MergeTree
 ORDER BY (device, time)
-TTL time + INTERVAL 30 DAY;
+TTL time + INTERVAL 1 DAY;
 
 CREATE TABLE IF NOT EXISTS vflow.sflow_counters
 (
@@ -40,7 +40,7 @@ CREATE TABLE IF NOT EXISTS vflow.sflow_counters
 )
 ENGINE = MergeTree
 ORDER BY (device, ifIndex, time)
-TTL time + INTERVAL 30 DAY;
+TTL time + INTERVAL 1 DAY;
 
 CREATE MATERIALIZED VIEW IF NOT EXISTS vflow.sflow_counters_mv TO vflow.sflow_counters AS
 SELECT

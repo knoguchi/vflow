@@ -28,7 +28,7 @@ CREATE TABLE IF NOT EXISTS vflow.netflow9_flows
 )
 ENGINE = MergeTree
 ORDER BY (device, time)
-TTL time + INTERVAL 30 DAY;
+TTL time + INTERVAL 1 DAY;
 
 CREATE MATERIALIZED VIEW IF NOT EXISTS vflow.netflow9_flows_mv TO vflow.netflow9_flows AS
 SELECT

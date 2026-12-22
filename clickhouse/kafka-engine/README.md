@@ -32,6 +32,7 @@ Each file uses `IF NOT EXISTS`, so reapplying it is safe.
 Notes:
 
 - Target tables use `MergeTree`, not `ReplicatedMergeTree`. They are not replicated across servers.
+- Target tables keep one day of data (`TTL time + INTERVAL 1 DAY`). For longer retention, add a materialized view that writes to a separate table with a longer TTL.
 - Each target table's `device` column is the exporter address (`AgentID`), so records from several routers share a table and stay distinguishable.
 - The IPFIX and NetFlow v9 views read only standard fields (no `E` key, meaning no enterprise number). Enterprise-specific fields with the same element ID are ignored.
 - The Kafka tables use `kafka_num_consumers = 4`. Set it to the topic's partition count or lower.
