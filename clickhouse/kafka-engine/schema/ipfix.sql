@@ -34,14 +34,14 @@ CREATE MATERIALIZED VIEW IF NOT EXISTS vflow.ipfix_flows_mv TO vflow.ipfix_flows
 SELECT
     now() AS time,
     JSONExtractString(raw, 'AgentID') AS device,
-    JSONExtractString(arrayFirst(f -> JSONExtractInt(f, 'I') IN (8, 27), JSONExtractArrayRaw(ds)), 'V') AS src,
-    JSONExtractString(arrayFirst(f -> JSONExtractInt(f, 'I') IN (12, 28), JSONExtractArrayRaw(ds)), 'V') AS dst,
-    toUInt16(JSONExtractUInt(arrayFirst(f -> JSONExtractInt(f, 'I') IN (7), JSONExtractArrayRaw(ds)), 'V')) AS srcPort,
-    toUInt16(JSONExtractUInt(arrayFirst(f -> JSONExtractInt(f, 'I') IN (11), JSONExtractArrayRaw(ds)), 'V')) AS dstPort,
-    toUInt8(JSONExtractUInt(arrayFirst(f -> JSONExtractInt(f, 'I') IN (4), JSONExtractArrayRaw(ds)), 'V')) AS proto,
-    JSONExtractUInt(arrayFirst(f -> JSONExtractInt(f, 'I') IN (2), JSONExtractArrayRaw(ds)), 'V') AS packets,
-    JSONExtractUInt(arrayFirst(f -> JSONExtractInt(f, 'I') IN (1), JSONExtractArrayRaw(ds)), 'V') AS bytes,
-    toUInt32(JSONExtractUInt(arrayFirst(f -> JSONExtractInt(f, 'I') IN (16), JSONExtractArrayRaw(ds)), 'V')) AS srcASN,
-    toUInt32(JSONExtractUInt(arrayFirst(f -> JSONExtractInt(f, 'I') IN (17), JSONExtractArrayRaw(ds)), 'V')) AS dstASN
+    JSONExtractString(arrayFirst(f -> JSONExtractInt(f, 'I') IN (8, 27) AND JSONExtractInt(f, 'E') = 0, JSONExtractArrayRaw(ds)), 'V') AS src,
+    JSONExtractString(arrayFirst(f -> JSONExtractInt(f, 'I') IN (12, 28) AND JSONExtractInt(f, 'E') = 0, JSONExtractArrayRaw(ds)), 'V') AS dst,
+    toUInt16(JSONExtractUInt(arrayFirst(f -> JSONExtractInt(f, 'I') IN (7) AND JSONExtractInt(f, 'E') = 0, JSONExtractArrayRaw(ds)), 'V')) AS srcPort,
+    toUInt16(JSONExtractUInt(arrayFirst(f -> JSONExtractInt(f, 'I') IN (11) AND JSONExtractInt(f, 'E') = 0, JSONExtractArrayRaw(ds)), 'V')) AS dstPort,
+    toUInt8(JSONExtractUInt(arrayFirst(f -> JSONExtractInt(f, 'I') IN (4) AND JSONExtractInt(f, 'E') = 0, JSONExtractArrayRaw(ds)), 'V')) AS proto,
+    JSONExtractUInt(arrayFirst(f -> JSONExtractInt(f, 'I') IN (2) AND JSONExtractInt(f, 'E') = 0, JSONExtractArrayRaw(ds)), 'V') AS packets,
+    JSONExtractUInt(arrayFirst(f -> JSONExtractInt(f, 'I') IN (1) AND JSONExtractInt(f, 'E') = 0, JSONExtractArrayRaw(ds)), 'V') AS bytes,
+    toUInt32(JSONExtractUInt(arrayFirst(f -> JSONExtractInt(f, 'I') IN (16) AND JSONExtractInt(f, 'E') = 0, JSONExtractArrayRaw(ds)), 'V')) AS srcASN,
+    toUInt32(JSONExtractUInt(arrayFirst(f -> JSONExtractInt(f, 'I') IN (17) AND JSONExtractInt(f, 'E') = 0, JSONExtractArrayRaw(ds)), 'V')) AS dstASN
 FROM vflow.ipfix_flows_queue
 ARRAY JOIN JSONExtractArrayRaw(raw, 'DataSets') AS ds;

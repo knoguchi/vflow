@@ -33,6 +33,6 @@ Notes:
 
 - Target tables use `MergeTree`, not `ReplicatedMergeTree`. They are not replicated across servers.
 - Each target table's `device` column is the exporter address (`AgentID`), so records from several routers share a table and stay distinguishable.
-- The IPFIX and NetFlow v9 views read standard fields by element ID only. Enterprise-specific fields (marked with an `E` key in the JSON) are not filtered out yet.
+- The IPFIX and NetFlow v9 views read only standard fields (no `E` key, meaning no enterprise number). Enterprise-specific fields with the same element ID are ignored.
 - The Kafka tables use `kafka_num_consumers = 4`. Set it to the topic's partition count or lower.
 - Each Kafka table has its own consumer group, `vflow-clickhouse-<protocol>`. The Go examples in `consumers/` use `mygroup`, so the two never share offsets.
