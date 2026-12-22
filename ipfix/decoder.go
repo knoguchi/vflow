@@ -230,7 +230,16 @@ func (d *Decoder) decodeSet(mem MemCache, msg *Message) error {
 		} else {
 			// Data set
 			var data []DecodedField
+			before := d.reader.ReadCount()
 			if data, err = d.decodeData(tr); err == nil {
+				if d.reader.ReadCount() == before {
+					// Fields that add up to zero bytes make records that consume nothing,
+					// so the loop would never end. Stop this set; its leftover bytes are
+					// skipped below.
+					err = nonfatalError{fmt.Errorf("%s IPFIX template id# %d has zero-length records",
+						d.raddr.String(), setID)}
+					break
+				}
 				msg.DataSets = append(msg.DataSets, data)
 			} else {
 				switch err.(type) {
