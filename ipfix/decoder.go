@@ -119,7 +119,7 @@ func (d *Decoder) Decode(mem MemCache) (*Message, error) {
 		return nil, err
 	}
 	// IPFIX Message Header validation
-	if err := msg.Header.validate(); err != nil {
+	if err := msg.Header.validate(d.reader.ReadCount() + d.reader.Len()); err != nil {
 		return nil, err
 	}
 
@@ -281,12 +281,17 @@ func (h *MessageHeader) unmarshal(r *reader.Reader) error {
 	return nil
 }
 
-func (h *MessageHeader) validate() error {
+// validate checks the version and that the message is not truncated: the length
+// in the header (RFC 7011 section 3.1) must not exceed the bytes received.
+// Bytes after the declared length are accepted, as they are not an error here.
+func (h *MessageHeader) validate(received int) error {
 	if h.Version != 0x000a {
 		return fmt.Errorf("invalid ipfix version (%d)", h.Version)
 	}
 
-	// TODO: needs more validation
+	if int(h.Length) > received {
+		return fmt.Errorf("ipfix message length (%d) exceeds received bytes (%d)", h.Length, received)
+	}
 
 	return nil
 }
