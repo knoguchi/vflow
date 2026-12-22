@@ -101,7 +101,8 @@ See [Running on Kubernetes](/docs/kubernetes.md) for ports, the image, and probe
 ## Docker
 ```
 docker run -d -p 2181:2181 -p 9092:9092 spotify/kafka
-docker run -d -p 4739:4739 -p 4729:4729 -p 6343:6343 -p 8081:8081 -e VFLOW_KAFKA_BROKERS="172.17.0.1:9092" mehrdadrad/vflow
+docker build -t vflow .
+docker run -d -p 4739:4739 -p 4729:4729 -p 6343:6343 -p 8081:8081 -e VFLOW_KAFKA_BROKERS="172.17.0.1:9092" vflow
 ```
 
 ## License
