@@ -155,8 +155,6 @@ func (h *PacketHeader) validate() error {
 		return fmt.Errorf("invalid netflow version (%d)", h.Version)
 	}
 
-	// TODO: needs more validation
-
 	return nil
 }
 
