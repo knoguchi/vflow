@@ -175,7 +175,7 @@ func NewOptions() *Options {
 		IPFIXMirrorPort:    4172,
 		IPFIXMirrorWorkers: 5,
 		IPFIXTplCacheFile:  "/tmp/vflow.templates",
-		IPFIXSkipUnknown:   false,
+		IPFIXSkipUnknown:   true,
 
 		NetflowV5Enabled: true,
 		NetflowV5Port:    9996,
@@ -189,7 +189,7 @@ func NewOptions() *Options {
 		NetflowV9Workers:      200,
 		NetflowV9Topic:        "vflow.netflow9",
 		NetflowV9TplCacheFile: "/tmp/netflowv9.templates",
-		NetflowV9SkipUnknown:  false,
+		NetflowV9SkipUnknown:  true,
 
 		ProducerEnabled: true,
 		MQName:          "kafka",
